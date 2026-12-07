@@ -422,18 +422,19 @@ function render(bounce){
   const n=S.habits.length,done=d.done.length;
   $('prog').textContent=n?`${done} van ${n} gedaan`:'Voeg een gewoonte toe bij Instellingen';
   const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
-  const sorted=[...S.habits].sort((a,b)=>a.time.localeCompare(b.time));
+  const sorted=[...S.habits].sort((a,b)=>effTime(a,k).time.localeCompare(effTime(b,k).time));
   const X=[4,30,46,18,38,10],sc=[.72,.8,.88,.95,1][stageOf()];let nextSet=false;
-  const steps=sorted.map((x,i)=>{const on=d.done.includes(x.id);const [hh,mm]=x.time.split(':').map(Number);const late=!on&&nowM>=hh*60+mm;
+  const steps=sorted.map((x,i)=>{const on=d.done.includes(x.id);const et=effTime(x,k);const [hh,mm]=et.time.split(':').map(Number);const late=!on&&nowM>=hh*60+mm;
     const nx=!on&&!nextSet;if(nx)nextSet=true;const side=i%2?'r':'';
-    return `<div class="step ${side} ${on?'done':''}" style="--x:${X[i%X.length]}%"><button class="node ${on?'on':''} ${nx?'next':''}" data-h="${esc(x.id)}" aria-label="${esc(x.name)} ${on?'niet gedaan':'gedaan'}">${on?'✓':i+1}${nx?`<span class="walker">${pimSVG(m,S.wear,sc)}</span>`:''}</button><div class="lbl"><b>${esc(x.name)}</b><span class="${late?'late':''}">${late?'Nu doen! ':''}${esc(x.time)} · +10</span></div></div>`});
+    return `<div class="step ${side} ${on?'done':''}" style="--x:${X[i%X.length]}%"><button class="node ${on?'on':''} ${nx?'next':''}" data-h="${esc(x.id)}" aria-label="${esc(x.name)} ${on?'niet gedaan':'gedaan'}">${on?'✓':i+1}${nx?`<span class="walker">${pimSVG(m,S.wear,sc)}</span>`:''}</button><div class="lbl"><b>${esc(x.name)}</b><span class="${late?'late':''}">${late?'Nu doen! ':''}${esc(et.time)}${et.src?' · '+et.src:''} · +10</span></div></div>`});
   const fi=sorted.length;
   steps.push(`<div class="step flag ${fi%2?'r':''}" style="--x:${X[fi%X.length]}%"><div class="node ${d.full?'on':''}">${d.full?'★':'+20'}</div><div class="lbl"><b>${d.full?'Dag voltooid!':'Finish'}</b><span>Alles af = +20 munten en je reeks groeit</span></div></div>`);
   $('habits').innerHTML=steps.join('');drawTrail();
   const wd=['zo','ma','di','wo','do','vr','za'];
   $('week').innerHTML=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),kk=dk(dd),x=S.days[kk];return `<div>${wd[dd.getDay()]}<div class="dot ${x&&x.full?'full':x&&x.frozen?'frz':''} ${i===0?'today':''}">${x&&x.full?'✓':x&&x.frozen?'❄':''}</div></div>`}).join('');
   const y=S.days[dk(ago(1))];
-  $('alerts').innerHTML=(!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'';
+  const wakeB=new Date().getHours()>=4&&new Date().getHours()<12&&!d.wake&&S.habits.some(h=>/duits/i.test(h.name))&&!d.done.some(id=>/duits/i.test((S.habits.find(h=>h.id===id)||{}).name||''))?'<div class="banner">Net wakker? Tik op de knop, dan plant Pim je Duits over 20 minuten. <button class="btn sm o" id="wakeBtn">Ik ben op</button></div>':'';
+  $('alerts').innerHTML=wakeB+((!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'');
   renderExtra(k,d,wd);renderCal();if(document.activeElement!==$('gcid'))$('gcid').value=S.gcal.cid||'';
   document.querySelectorAll('.mpim').forEach(e=>e.innerHTML=pimSVG(m,S.wear,sc));
   $('shopPim').innerHTML=pimSVG('blij',S.wear,1);$('shopCoins').textContent=coins();
@@ -555,6 +556,7 @@ document.addEventListener('click',e=>{
   if(b.id==='rfSave'){const d=day(today()),k=today();d.refl=$('refl').value.trim().slice(0,200);const hv=$('rH').value,mv=$('rM').value;
     if(hv||mv){const tot=Math.min(1440,(parseInt(hv||'0',10)||0)*60+(parseInt(mv||'0',10)||0));d.screen=tot;S.awards['s:'+k]=screenAward(tot)}
     if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
+  if(b.id==='wakeBtn'){const n=new Date();day(today()).wake=pad(n.getHours())+':'+pad(n.getMinutes());save();render(true);const t=new Date(n.getTime()+20*60000);toast('Goedemorgen! Duits om '+pad(t.getHours())+':'+pad(t.getMinutes()));return}
   if(b.id==='bAdd'){addBook(false);return}
   if(b.id==='bLater'){addBook(true);return}
   if(b.id==='bTotSave'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bTot').value,10);if(!cur||!(v>0))return toast('Vul het aantal bladzijdes in');cur.pages=v;save();render(true);toast('Opgeslagen');return}
@@ -630,14 +632,19 @@ async function calFetch(){
   try{
     const cl=await (await fetch(A+'/users/me/calendarList?minAccessRole=reader',H)).json();
     const cals=(cl.items||[]).filter(c=>c.selected!==false).slice(0,15);
-    const all=[];
+    const all=[],pimEv=[];
     await Promise.all(cals.map(async c=>{const q=new URLSearchParams({timeMin:t0.toISOString(),timeMax:t1.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'50'});
       const j=await (await fetch(A+'/calendars/'+encodeURIComponent(c.id)+'/events?'+q,H)).json();
-      for(const e of j.items||[]){if(e.status==='cancelled'||!e.start)continue;const ti=String(e.summary||'(geen titel)');if(/\(Pim\)$|bij Pim$/.test(ti))continue;
+      for(const e of j.items||[]){if(e.status==='cancelled'||!e.start)continue;const ti=String(e.summary||'(geen titel)');if(/\(Pim\)$|bij Pim$/.test(ti)){if(e.start.dateTime)pimEv.push({t:ti.replace(/\s*\(Pim\)$/,''),s:e.start.dateTime,rec:!!e.recurringEventId});continue}
         all.push({id:String(e.id),t:ti.slice(0,120),s:e.start.dateTime||e.start.date,e:(e.end&&(e.end.dateTime||e.end.date))||'',ad:!e.start.dateTime,c:String(c.summaryOverride||c.summary||'').slice(0,40)})}}));
-    all.sort((a,b)=>new Date(a.s)-new Date(b.s));S.gcal.events=all;S.gcal.fetched=Date.now();save();render();toast('Agenda bijgewerkt')
+    all.sort((a,b)=>new Date(a.s)-new Date(b.s));S.gcal.events=all;S.gcal.pim=pimEv;S.gcal.fetched=Date.now();save();render();toast('Agenda bijgewerkt')
   }catch(e){toast('Agenda ophalen mislukt')}
 }
+function effTime(h,k){
+  const ev=(S.gcal.pim||[]).filter(e=>!e.rec&&dk(new Date(e.s))===k&&e.t.toLowerCase()===h.name.toLowerCase()).pop();
+  if(ev){const t=new Date(ev.s);return{time:pad(t.getHours())+':'+pad(t.getMinutes()),src:'na je wekker'}}
+  const d=S.days[k];if(d&&d.wake&&/duits/i.test(h.name)){const [a,b]=d.wake.split(':').map(Number);const t=new Date(2000,0,1,a,b+20);return{time:pad(t.getHours())+':'+pad(t.getMinutes()),src:'20 min na opstaan'}}
+  return{time:h.time,src:''}}
 function renderCal(){
   const ev=S.gcal.events||[],now=Date.now(),td=today();
   $('calBtn').textContent=S.gcal.on?'Vernieuwen':'Koppel Google Agenda';
@@ -655,7 +662,7 @@ $('calBtn').onclick=()=>calConnect();
 function tick(){
   const k=today(),d=day(k),now=new Date(),nm=now.getHours()*60+now.getMinutes();
   S.notified=S.notified||{};
-  for(const h of S.habits){const [hh,mm]=h.time.split(':').map(Number);const key=k+':'+h.id;
+  for(const h of S.habits){const [hh,mm]=effTime(h,k).time.split(':').map(Number);const key=k+':'+h.id;
     if(!d.done.includes(h.id)&&nm>=hh*60+mm&&nm<hh*60+mm+90&&!S.notified[key]){S.notified[key]=1;save();
       const body='Pim wacht op je: '+h.name;
       try{if('Notification' in window&&Notification.permission==='granted'){reg?reg.showNotification('Tijd voor je gewoonte',{body,icon:'icon-192.png',tag:key}):new Notification('Tijd voor je gewoonte',{body})}}catch(e){}
