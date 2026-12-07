@@ -320,11 +320,12 @@ const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const DEF={habits:[{id:'wekker',name:'Wekker vroeg zetten',time:'21:30'},{id:'lezen',name:'10 bladzijdes lezen',time:'20:00'},{id:'duits',name:'15 minuten Duits leren',time:'17:00'}],days:{},awards:{},spent:0,freezes:0,owned:[],wear:[],goal:180,lastCelebrated:0,books:[],friend:{name:'',tel:''},gcal:{cid:'',events:[],fetched:0}};
+const DEF={habits:[{id:'wekker',name:'Wekker vroeg zetten',time:'21:30'},{id:'lezen',name:'10 bladzijdes lezen',time:'20:00'},{id:'duits',name:'15 minuten Duits leren',time:'17:00'}],days:{},awards:{},spent:0,freezes:0,owned:[],wear:[],goal:180,lastCelebrated:0,books:[],friend:{name:'',tel:''},gcal:{cid:'1026452308947-56doi7e26cq69svjare6stl23o63l59k.apps.googleusercontent.com',events:[],fetched:0}};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S=JSON.parse(JSON.stringify(DEF));
 for(const k in DEF)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEF[k]));
+if(!S.gcal.cid)S.gcal.cid=DEF.gcal.cid;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={done:[],full:false});
 const today=()=>dk(new Date());
