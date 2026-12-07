@@ -24,17 +24,21 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;font-weight:600}
 .app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
-.hero{background:linear-gradient(160deg,#2f6bff,#1239a8);color:#fff;margin:0 -16px;padding:calc(14px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center}
+.hero{background:radial-gradient(120% 90% at 85% 10%,#1b2f6b 0,transparent 60%),linear-gradient(170deg,#0c1328,#05070d);border-bottom:1px solid #2f6bff44;box-shadow:0 1px 0 #2f6bff22,0 20px 40px -20px #2f6bff55;color:#fff;margin:0 -16px;padding:calc(14px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center}
 .hero h1{font-size:30px}.hero p{margin:6px 0 0;color:#dce6ff;font-size:15px}
-.bubble{background:#fff;color:#14231a;border-radius:16px;padding:10px 12px;font-weight:700;font-size:15px;margin-top:12px;position:relative}
-.bubble:after{content:"";position:absolute;right:-8px;top:18px;border:8px solid transparent;border-left-color:#fff;border-right:0}
+.bubble{background:#ffffff0f;color:#eef2ff;border:1px solid #ffffff1f;backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px;font-weight:700;font-size:15px;margin-top:12px;position:relative}
+.bubble:after{content:"";position:absolute;right:-7px;top:18px;width:12px;height:12px;background:#151b28;border-top:1px solid #ffffff1f;border-right:1px solid #ffffff1f;transform:rotate(45deg)}
 .pim{width:150px;height:160px}
 .pim svg{width:100%;height:100%}
 @media (prefers-reduced-motion:no-preference){.pim.bounce svg{animation:b .6s ease}@keyframes b{40%{transform:translateY(-12px) scale(1.04)}}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.stat{background:linear-gradient(180deg,#111829,#0a0e17);border:1px solid #ffffff12;border-radius:18px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:18%;right:18%;top:0;height:2px;background:var(--g);box-shadow:0 0 12px 2px #2f6bffaa;border-radius:2px}
+.stat.fire:before{background:var(--o);box-shadow:0 0 12px 2px #ffc928aa}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mute);font-weight:700;font-size:13px}
-.stat.fire .num{color:var(--o)}.stat{border-top:3px solid var(--g)}.stat.fire{border-top-color:var(--o)}
+.stat.fire .num{color:var(--o);text-shadow:0 0 18px #ffc92866}
+.xp{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-weight:700}
+.xp .bar{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
 .card h2{font-size:22px;margin-bottom:4px}.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
 .habit{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -44,10 +48,10 @@ h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;fon
 .habit .t{flex:1}.habit b{display:block;font-size:17px}.habit span{color:var(--mute);font-size:14px}
 .habit.done b{text-decoration:line-through;color:var(--mute)}
 .late{color:var(--o)!important;font-weight:800}
-.bar{height:12px;background:var(--g2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .4s}
+.bar{height:6px;background:#ffffff12;border-radius:9px;overflow:visible}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#7fb2ff 60%,#ffc928);border-radius:9px;box-shadow:0 0 10px #4d86ffaa;transition:width .9s cubic-bezier(.22,1,.36,1)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
-.dot{height:34px;border-radius:10px;background:var(--g2);margin-top:4px;display:grid;place-items:center;color:#fff;font-size:16px}
-.dot.full{background:var(--o);color:#000}.dot.frz{background:#7fb2ff}.dot.today{outline:2px solid var(--o);outline-offset:2px}
+.dot{height:34px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff12;margin-top:4px;display:grid;place-items:center;color:#fff;font-size:16px}
+.dot.full{background:var(--o);color:#000;box-shadow:0 0 14px #ffc92877}.dot.frz{background:#7fb2ff}.dot.today{outline:2px solid var(--o);outline-offset:2px}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 .btn{min-height:44px;border:0;border-radius:14px;padding:10px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer}
 .btn.alt{background:var(--g2);color:var(--ink)}.btn.o{background:var(--o);color:#000}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
@@ -56,19 +60,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 120px}
 label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#05070dd9;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
 .tabs button{background:none;border:0;min-height:54px;border-radius:12px;font-weight:800;font-size:12px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:2px}
 .tabs button svg{width:24px;height:24px}
 .tabs button[aria-selected=true]{color:var(--g);background:var(--g2)}
 .view{display:none}.view.on{display:block}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#151b28ee;color:#fff;border:1px solid #4d86ff55;box-shadow:0 0 24px #2f6bff44;backdrop-filter:blur(10px);padding:10px 16px;border-radius:14px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .banner{background:var(--o2);border:1px solid var(--o);border-radius:16px;padding:12px 14px;margin:12px 0;font-weight:700}
 .st-big{font-family:Fredoka;font-size:44px;font-weight:600}
 .bars .r{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .bars .r b{text-align:right;white-space:nowrap}
-.bars .t{height:16px;background:var(--g2);border-radius:8px;position:relative;overflow:hidden}
-.bars .t i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:8px}.bars .t i.over{background:var(--bad)}
+.bars .t{height:8px;background:#ffffff10;border-radius:8px;position:relative;overflow:hidden}
+.bars .t i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2f6bff,#7fb2ff);box-shadow:0 0 8px #4d86ff99;border-radius:8px;transition:width .9s cubic-bezier(.22,1,.36,1)}.bars .t i.over{background:var(--bad)}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .item{border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
 .item svg{width:64px;height:48px}.item b{display:block}.item small{color:var(--mute);display:block;margin-bottom:8px}
@@ -89,11 +93,11 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 .trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .step{position:relative;display:flex;align-items:center;gap:14px;height:124px;padding-left:var(--x)}
 .step.r{flex-direction:row-reverse;padding-left:0;padding-right:var(--x);text-align:right}
-.node{flex:none;width:78px;height:78px;border-radius:50%;border:4px solid var(--g);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:#000;font:600 30px Fredoka;position:relative;z-index:1;box-shadow:0 6px 0 #0b1f5c}
-.node.on{background:var(--o);border-color:var(--o);box-shadow:0 6px 0 #a87d00}
-.node.next{border-color:var(--o)}
-@media (prefers-reduced-motion:no-preference){.node.next{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 6px 0 #0b1f5c,0 0 0 10px #ffc92833}}}
-.node:active{transform:translateY(4px);box-shadow:0 2px 0 #0b1f5c}
+.node{flex:none;width:76px;height:76px;border-radius:50%;border:2px solid #4d86ff99;background:radial-gradient(circle at 35% 30%,#1a2546,#070b16 70%);display:grid;place-items:center;cursor:pointer;color:#cfe0ff;font:500 26px Fredoka;position:relative;z-index:1;box-shadow:0 0 0 6px #2f6bff14,0 0 24px #2f6bff44,inset 0 0 14px #2f6bff33;transition:all .45s cubic-bezier(.22,1,.36,1)}
+.node.on{background:radial-gradient(circle at 35% 30%,#ffe58a,#ffc928 55%,#d49a00);border-color:#ffe58a;color:#1a1300;box-shadow:0 0 0 6px #ffc92822,0 0 30px #ffc92899}
+.node.next{border-color:var(--o);color:#fff}
+@media (prefers-reduced-motion:no-preference){.node.next{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #ffc92814,0 0 36px #ffc92866,inset 0 0 14px #ffc92833}}.trail .flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-36}}}
+.node:active{transform:scale(.92)}
 .lbl{flex:1}.lbl b{display:block;font-size:17px;line-height:1.25}.lbl span{color:var(--mute);font-size:14px}
 .step.done .lbl b{color:var(--mute);text-decoration:line-through}
 .walker{position:absolute;width:46px;height:50px;top:-44px;left:50%;transform:translateX(-50%);pointer-events:none}
@@ -103,20 +107,28 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 .wkhead p{margin:8px 0 10px;color:var(--mute)}.wkhead .mpim{height:118px}
 .heat{display:grid;gap:6px}.heat .hr{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,26px);gap:5px;align-items:center;font-size:13px}
 .heat .hr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.heat i{height:26px;border-radius:7px;background:var(--g2);display:block}.heat i.on{background:var(--o)}.heat i.fz{background:#7fb2ff}
+.heat i{height:26px;border-radius:7px;background:#ffffff0a;border:1px solid #ffffff10;display:block}.heat i.on{background:var(--o);box-shadow:0 0 10px #ffc92866}.heat i.fz{background:#7fb2ff}
 .heat .hd{color:var(--mute);font-weight:800;text-align:center}
-.cover{margin:14px 0;border-radius:6px 22px 22px 6px;background:linear-gradient(135deg,#2f6bff,#1239a8);color:#fff;padding:26px 22px 22px 34px;position:relative;box-shadow:inset 14px 0 0 var(--o),0 18px 30px #0008}
+.cover{margin:14px 0;border-radius:6px 22px 22px 6px;background:radial-gradient(110% 80% at 90% 0,#1b2f6b,transparent 60%),linear-gradient(160deg,#0f1730,#06080f);border:1px solid #2f6bff40;color:#fff;padding:26px 22px 22px 30px;position:relative;box-shadow:inset 6px 0 0 var(--o),0 18px 40px -10px #2f6bff55}
 .cover h2{font-size:34px;line-height:1.05}.cover .by{color:#dce6ff;margin:6px 0 18px}
 .cover .pg{font:600 72px/.9 Fredoka}.cover .pg small{font-size:20px;color:#dce6ff}
-.cover .bar{background:#ffffff33;margin:14px 0}.cover .bar i{background:var(--o)}
+.cover .bar{margin:16px 0}
 .cover input{background:#0003;border-color:#fff5;color:#fff}.cover label{color:#fff}.cover .note{color:#dce6ff}
 .cover .btn{background:var(--o);color:#000}
 .shelfh{font-size:24px;margin:24px 2px 8px}
-.shelf{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:12px 10px 0;min-height:190px;border-bottom:10px solid #3a2a12;border-radius:4px}
-.spine{flex:none;width:46px;border-radius:4px 4px 0 0;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;font:600 14px Fredoka;color:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:214px;column-gap:16px;padding:0 12px;background:linear-gradient(to top,#4a3214 0 12px,#6b4a1f 12px 14px,transparent 14px) 0 0/100% 214px;border-radius:6px}
+.bkc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:14px;position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:0}
+.bkc .cv{width:100%;max-width:104px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;object-fit:cover;box-shadow:inset 6px 0 0 #0003,4px 6px 12px #000a;display:block;background:#1a2236}
+.bkc .fake{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font:600 13px/1.15 Fredoka;color:#000;overflow:hidden}
+.bkc .tag{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px;white-space:nowrap;z-index:1}
+.tag.now{background:var(--o);color:#000}.tag.later{background:#7fb2ff;color:#000}.tag.done{background:#0b8a4a;color:#fff}
+.bkc .pb{width:100%;max-width:104px;height:5px;background:#fff3;border-radius:3px;margin-top:4px;overflow:hidden}.bkc .pb i{display:block;height:100%;background:var(--o)}
+.shelf .empty{grid-column:1/-1;color:var(--mute);align-self:center;text-align:center;padding:0 10px}
+.cover .cvimg{float:right;width:92px;aspect-ratio:2/3;object-fit:cover;border-radius:3px 6px 6px 3px;margin:0 0 10px 14px;box-shadow:4px 6px 14px #0009}
+.find{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:0}.find img{width:52px;aspect-ratio:2/3;object-fit:cover;border-radius:3px}
 .shelf .empty{color:var(--mute);align-self:center;padding:0 10px}
 .stage-show{position:relative;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 10px}
-.spot{position:absolute;left:50%;top:0;width:340px;height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,#2f6bff66,transparent);pointer-events:none}
+.spot{position:absolute;left:50%;top:0;width:340px;height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,#2f6bff40,transparent);pointer-events:none}
 .bigpim{position:relative;width:230px;height:246px;margin:0 auto}
 .purse{position:relative}.purse small{display:block;color:var(--mute);font-weight:800;margin-top:-4px}
 .stage-show p{margin:8px 0 0;color:var(--mute)}
@@ -151,6 +163,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
     <div class="stat fire"><div class="num" id="sStreak">0</div><small>dagen reeks</small></div>
     <div class="stat"><div class="num" id="sCoins">0</div><small>munten</small></div>
     <div class="stat"><div class="num" id="sLevel">1</div><small>level Pim</small></div>
+    <div class="xp"><span id="xpTxt">0/150 XP</span><div class="bar"><i id="xpBar" style="width:0"></i></div><span>volgend level</span></div>
   </div>
 
     <div id="alerts"></div>
@@ -202,12 +215,15 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 <header class="mini "><div class="mpim"></div><div><h1>Boeken</h1><p>Je leesvoortgang en je boekenplank</p></div></header>
     <div class="cover" id="curBook"></div>
     <div class="card">
-      <h2>Nieuw boek beginnen</h2>
+      <h2>Boek toevoegen</h2>
       <label for="bT">Titel</label><input id="bT" maxlength="80" placeholder="Bijv. De Alchemist">
-      <div class="row"><div><label for="bA">Schrijver</label><input id="bA" maxlength="60"></div><div><label for="bP">Aantal bladzijdes</label><input id="bP" type="number" min="1" inputmode="numeric"></div></div>
-      <button class="btn" id="bAdd" style="width:100%;margin-top:12px">Begin met lezen</button>
+      <div class="row"><div><label for="bA">Schrijver</label><input id="bA" maxlength="60"></div><div><label for="bP">Bladzijdes (optioneel)</label><input id="bP" type="number" min="1" inputmode="numeric"></div></div>
+      <div class="find" id="bFind"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="bAdd">Begin met lezen</button><button class="btn alt" id="bLater">Zet op plank: later lezen</button></div>
+      <p class="note">Pim zoekt de voorkant en het aantal bladzijdes online op via titel en schrijver.</p>
     </div>
     <h2 class="shelfh">Mijn boekenplank</h2>
+    <p class="sub" style="padding:0 2px">Elk boek dat je leest, uitleest of wilt lezen. Tik op een "later"-boek om eraan te beginnen.</p>
     <div class="shelf" id="doneBooks"></div>
   </section>
 
@@ -380,7 +396,7 @@ function render(bounce){
   $('date').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
   $('pim').innerHTML=pimSVG(m,S.wear,[.72,.8,.88,.95,1][stageOf()]);$('stage').textContent=STAGES[stageOf()];$('say').textContent=say(m);
   if(bounce){$('pim').classList.remove('bounce');void $('pim').offsetWidth;$('pim').classList.add('bounce')}
-  $('sStreak').textContent=streak();$('sCoins').textContent=coins();$('sLevel').textContent=1+Math.floor(earned()/150);
+  $('sStreak').textContent=streak();$('sCoins').textContent=coins();$('sLevel').textContent=1+Math.floor(earned()/150);$('xpTxt').textContent=(earned()%150)+'/150 XP';$('xpBar').style.width=(earned()%150/150*100)+'%';
   const n=S.habits.length,done=d.done.length;
   $('prog').textContent=n?`${done} van ${n} gedaan`:'Voeg een gewoonte toe bij Instellingen';
   const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
@@ -430,11 +446,14 @@ function renderExtra(k,d,wd){
   $('fTest').href=wa(`Hé ${S.friend.name||''}, update van mijn gewoontes: reeks ${streak()} dagen, vandaag ${d.done.length}/${S.habits.length} gedaan.`);
   if(document.activeElement!==$('fN'))$('fN').value=S.friend.name;if(document.activeElement!==$('fT'))$('fT').value=S.friend.tel;
   // boeken
-  const cur=S.books.find(b=>!b.done);
-  $('curBook').innerHTML=cur?`<p class="note" style="margin:0 0 6px;font-weight:800">NU AAN HET LEZEN</p><h2>${esc(cur.title)}</h2><p class="by">${esc(cur.author||'Onbekende schrijver')}</p><div class="pg">${cur.page}<small> / ${cur.pages} blz</small></div><div class="bar"><i style="width:${cur.page/cur.pages*100}%"></i></div><label for="bNow">Op welke bladzijde ben je nu?</label><div class="row"><input id="bNow" type="number" min="0" max="${cur.pages}" inputmode="numeric" placeholder="${cur.page}"><button class="btn" id="bLog" style="flex:0 0 auto">Opslaan</button></div><p class="note">Vandaag gelezen: ${(cur.log&&cur.log[k])||0} bladzijdes. Bij 10 of meer vinkt de app je leesgewoonte af.</p>`:'<h2>Nog geen boek</h2><p class="by" style="margin:0">Begin hieronder met een nieuw boek, dan staat het hier groot op de kaft.</p>';
+  const cur=S.books.find(b=>!b.done&&!b.later);
+  $('curBook').innerHTML=cur?`${cur.cover?`<img class="cvimg" src="${esc(cur.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<p class="note" style="margin:0 0 6px;font-weight:800">NU AAN HET LEZEN</p><h2>${esc(cur.title)}</h2><p class="by">${esc(cur.author||'Onbekende schrijver')}</p><div class="pg">${cur.page}<small> / ${cur.pages} blz</small></div><div class="bar"><i style="width:${cur.page/cur.pages*100}%"></i></div><label for="bNow">Op welke bladzijde ben je nu?</label><div class="row"><input id="bNow" type="number" min="0" max="${cur.pages}" inputmode="numeric" placeholder="${cur.page}"><button class="btn" id="bLog" style="flex:0 0 auto">Opslaan</button></div><p class="note">Vandaag gelezen: ${(cur.log&&cur.log[k])||0} bladzijdes. Bij 10 of meer vinkt de app je leesgewoonte af.</p>`:'<h2>Nog geen boek</h2><p class="by" style="margin:0">Begin hieronder met een nieuw boek, dan staat het hier groot op de kaft.</p>';
   const fin=S.books.filter(b=>b.done);
   const CL=['#ffc928','#7fb2ff','#ffe28a','#4d86ff','#ffd95e','#b7d0ff'];
-  $('doneBooks').innerHTML=fin.length?fin.map((b,i)=>`<div class="spine" title="${esc(b.title)} · ${b.pages} blz · ${esc(b.done)}" style="background:${CL[i%CL.length]};height:${Math.min(180,110+b.pages/8)}px">${esc(b.title.slice(0,24))}</div>`).join(''):'<p class="empty">Je eerste uitgelezen boek komt hier op de plank.</p>';
+  const order=[...S.books.filter(b=>!b.done&&!b.later),...S.books.filter(b=>b.later&&!b.done),...S.books.filter(b=>b.done).reverse()];
+  $('doneBooks').innerHTML=order.length?order.map((b,i)=>{const st=b.done?'done':b.later?'later':'now';
+    const img=b.cover?`<img class="cv" src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;cv fake&quot; style=&quot;background:${CL[i%CL.length]}&quot;>'+this.alt+'</div>'">`:`<div class="cv fake" style="background:${CL[i%CL.length]}">${esc(b.title)}</div>`;
+    return `<button class="bkc" data-book="${esc(b.id)}" aria-label="${esc(b.title)}"><span class="tag ${st}">${st==='done'?'✓ Uit':st==='later'?'Later':'Leest nu'}</span>${img}${st==='now'?`<span class="pb"><i style="width:${b.page/b.pages*100}%"></i></span>`:''}</button>`}).join(''):'<p class="empty">Je boekenplank is nog leeg. Voeg hierboven je eerste boek toe.</p>';
   // weekgrafiek gewoontes
   const rows=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),x=S.days[dk(dd)];return{l:wd[dd.getDay()],n:x?x.done.length:0,f:x&&x.full}});
   const n=Math.max(1,S.habits.length),tot=rows.reduce((a,r)=>a+r.n,0);
@@ -450,11 +469,42 @@ function renderExtra(k,d,wd){
     const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.name+' (Pim)')+'&dates='+ds+'T'+t+'/'+ds+'T'+te+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('Dagelijkse herinnering van Pim');
     return `<a class="btn sm alt" style="text-decoration:none;text-align:center" href="${u}" target="_blank" rel="noopener">${esc(x.name)}</a>`}).join('');
 }
+/* ---------- kaft opzoeken ---------- */
+async function lookupBook(t,a){
+  const https=u=>u?String(u).replace(/^http:/,'https:').replace('&edge=curl',''):'';
+  try{const q='intitle:'+t+(a?'+inauthor:'+a:'');
+    const j=await (await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q='+encodeURIComponent(q))).json();
+    const it=(j.items||[]).find(x=>x.volumeInfo&&x.volumeInfo.imageLinks)||(j.items||[])[0];
+    if(it&&it.volumeInfo){const v=it.volumeInfo;const c=v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail);
+      if(c)return{cover:https(c).replace('zoom=1','zoom=2'),pages:v.pageCount||0,author:(v.authors||[])[0]||''}}}catch(e){}
+  try{const j=await (await fetch('https://openlibrary.org/search.json?limit=5&fields=cover_i,number_of_pages_median,author_name&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):''))).json();
+    const d=(j.docs||[]).find(x=>x.cover_i);if(d)return{cover:'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg',pages:d.number_of_pages_median||0,author:(d.author_name||[])[0]||''}}catch(e){}
+  return null}
+let findT;function preview(){clearTimeout(findT);const t=$('bT').value.trim();if(t.length<3){$('bFind').innerHTML='';return}
+  findT=setTimeout(async()=>{$('bFind').innerHTML='<span class="note">Kaft zoeken…</span>';const f=await lookupBook(t,$('bA').value.trim());
+    if($('bT').value.trim()!==t)return;
+    $('bFind').innerHTML=f?`<img src="${esc(f.cover)}" alt="" referrerpolicy="no-referrer"><span class="note">Gevonden${f.author?' · '+esc(f.author):''}${f.pages?' · '+f.pages+' blz':''}</span>`:'<span class="note">Geen kaft gevonden. Het boek krijgt een gekleurde kaft.</span>';
+    $('bFind').dataset.hit=f?JSON.stringify(f):''},700)}
+$('bT').addEventListener('input',preview);$('bA').addEventListener('input',preview);
+async function addBook(later){
+  const t=$('bT').value.trim();if(!t)return toast('Vul een titel in');
+  if(!later&&S.books.find(x=>!x.done&&!x.later))return toast('Lees eerst je huidige boek uit, of zet dit boek op later');
+  let f=null;try{f=$('bFind').dataset.hit?JSON.parse($('bFind').dataset.hit):null}catch(e){}
+  if(!f){toast('Kaft zoeken…');f=await lookupBook(t,$('bA').value.trim())}
+  const pg=parseInt($('bP').value,10)||(f&&f.pages)||0;
+  if(!later&&!(pg>0))return toast('Vul het aantal bladzijdes in');
+  S.books.push({id:uid(),title:t.slice(0,80),author:($('bA').value.trim()||(f&&f.author)||'').slice(0,60),pages:pg||300,page:0,log:{},cover:f?f.cover:'',later:!!later});
+  $('bT').value=$('bA').value=$('bP').value='';$('bFind').innerHTML='';$('bFind').dataset.hit='';save();render(true);toast(later?'Op je plank gezet':'Veel leesplezier!')}
+let coverTried=false;
+async function fillCovers(){if(coverTried)return;coverTried=true;for(const b of S.books.filter(x=>!x.cover)){const f=await lookupBook(b.title,b.author);if(f){b.cover=f.cover;save();render()}}}
 const wa=t=>'https://wa.me/'+(S.friend.tel||'').replace(/\D/g,'').replace(/^0(?=6)/,'31')+'?text='+encodeURIComponent(t);
 function drawTrail(){const p=$('path'),t=$('trail');if(!p||!p.offsetWidth)return;const R=p.getBoundingClientRect();
   const pts=[...p.querySelectorAll('.node')].map(n=>{const b=n.getBoundingClientRect();return[b.left-R.left+b.width/2,b.top-R.top+b.height/2,n.classList.contains('on')]});
   let o='';for(let i=1;i<pts.length;i++){const[a,b2]=[pts[i-1],pts[i]];const my=(a[1]+b2[1])/2;const dn=a[2]&&b2[2];
-    o+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${my} ${b2[0]} ${my} ${b2[0]} ${b2[1]}" fill="none" stroke="${dn?'#ffc928':'#2f6bff'}" stroke-width="${dn?10:8}" stroke-linecap="round" ${dn?'':'stroke-dasharray="2 16" opacity=".8"'}/>`}
+    const dd=`M${a[0]} ${a[1]} C${a[0]} ${my} ${b2[0]} ${my} ${b2[0]} ${b2[1]}`;
+    o+=dn?`<path d="${dd}" fill="none" stroke="#ffc928" stroke-width="10" opacity=".25" filter="url(#gl)"/><path d="${dd}" fill="none" stroke="url(#gy)" stroke-width="4" stroke-linecap="round"/>`
+         :`<path d="${dd}" fill="none" stroke="#2f6bff" stroke-width="2" opacity=".35"/><path class="flow" d="${dd}" fill="none" stroke="#7fb2ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 17" opacity=".9"/>`}
+  o='<defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter><linearGradient id="gy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffc928"/></linearGradient></defs>'+o;
   t.innerHTML=o}
 const trailRO=new ResizeObserver(()=>drawTrail());
 const fmt=m=>Math.floor(m/60)+'u '+pad(m%60)+'m';
@@ -473,10 +523,13 @@ document.addEventListener('click',e=>{
   if(b.id==='rfSave'){const d=day(today()),k=today();d.refl=$('refl').value.trim().slice(0,200);const hv=$('rH').value,mv=$('rM').value;
     if(hv||mv){const tot=Math.min(1440,(parseInt(hv||'0',10)||0)*60+(parseInt(mv||'0',10)||0));d.screen=tot;S.awards['s:'+k]=screenAward(tot)}
     if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
-  if(b.id==='bAdd'){const t=$('bT').value.trim(),pg=parseInt($('bP').value,10);if(!t||!(pg>0))return toast('Vul titel en aantal bladzijdes in');
-    const cur=S.books.find(x=>!x.done);if(cur)return toast('Lees eerst je huidige boek uit');
-    S.books.push({id:uid(),title:t.slice(0,80),author:$('bA').value.trim().slice(0,60),pages:pg,page:0,log:{}});$('bT').value=$('bA').value=$('bP').value='';save();render();toast('Veel leesplezier!');return}
-  if(b.id==='bLog'){const cur=S.books.find(x=>!x.done),v=parseInt($('bNow').value,10);if(!cur||isNaN(v)||v<0)return toast('Vul een bladzijde in');
+  if(b.id==='bAdd'){addBook(false);return}
+  if(b.id==='bLater'){addBook(true);return}
+  if(b.dataset.book){const bk=S.books.find(x=>x.id===b.dataset.book);if(!bk)return;
+    if(bk.later){if(S.books.find(x=>!x.done&&!x.later))return toast('Lees eerst je huidige boek uit');bk.later=false;save();render(true);scrollTo(0,0);toast('Je bent begonnen aan '+bk.title)}
+    else if(bk.done)toast(bk.title+' · '+bk.pages+' blz · uit op '+bk.done);else{scrollTo({top:0,behavior:'smooth'})}
+    return}
+  if(b.id==='bLog'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bNow').value,10);if(!cur||isNaN(v)||v<0)return toast('Vul een bladzijde in');
     const k=today(),np=Math.min(cur.pages,v),diff=np-cur.page;cur.page=np;cur.log=cur.log||{};cur.log[k]=Math.max(0,(cur.log[k]||0)+diff);
     const rh=S.habits.find(h=>/lez|lees|blad/i.test(h.name)),d=day(k);
     if(rh&&cur.log[k]>=10&&!d.done.includes(rh.id)){d.done.push(rh.id);S.awards['h:'+k+':'+rh.id]=10;setFull(k);toast('Leesgewoonte afgevinkt, +10')}
@@ -580,7 +633,7 @@ function tick(){
       toast(body)}}
   for(const x in S.notified)if(!x.startsWith(k))delete S.notified[x];
 }
-useFreeze();render();tick();trailRO.observe($('path'));
+useFreeze();render();tick();setTimeout(fillCovers,1500);trailRO.observe($('path'));
 setInterval(()=>{tick();render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(reg)reg.update().catch(()=>{});useFreeze();tick();render();if(gTok&&gTok.exp>Date.now()+60000)calFetch()}});
 }
