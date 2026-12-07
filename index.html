@@ -447,13 +447,13 @@ function renderExtra(k,d,wd){
   if(document.activeElement!==$('fN'))$('fN').value=S.friend.name;if(document.activeElement!==$('fT'))$('fT').value=S.friend.tel;
   // boeken
   const cur=S.books.find(b=>!b.done&&!b.later);
-  $('curBook').innerHTML=cur?`${cur.cover?`<img class="cvimg" src="${esc(cur.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<p class="note" style="margin:0 0 6px;font-weight:800">NU AAN HET LEZEN</p><h2>${esc(cur.title)}</h2><p class="by">${esc(cur.author||'Onbekende schrijver')}</p><div class="pg">${cur.page}<small> / ${cur.pages} blz</small></div><div class="bar"><i style="width:${cur.page/cur.pages*100}%"></i></div><label for="bNow">Op welke bladzijde ben je nu?</label><div class="row"><input id="bNow" type="number" min="0" max="${cur.pages}" inputmode="numeric" placeholder="${cur.page}"><button class="btn" id="bLog" style="flex:0 0 auto">Opslaan</button></div><p class="note">Vandaag gelezen: ${(cur.log&&cur.log[k])||0} bladzijdes. Bij 10 of meer vinkt de app je leesgewoonte af.</p>`:'<h2>Nog geen boek</h2><p class="by" style="margin:0">Begin hieronder met een nieuw boek, dan staat het hier groot op de kaft.</p>';
+  $('curBook').innerHTML=cur?`${cur.cover?`<img class="cvimg" src="${esc(cur.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<p class="note" style="margin:0 0 6px;font-weight:800">NU AAN HET LEZEN</p><h2>${esc(cur.title)}</h2><p class="by">${esc(cur.author||'Onbekende schrijver')}</p><div class="pg">${cur.page}<small>${cur.pages?` / ${cur.pages} blz`:' blz gelezen'}</small></div>${cur.pages?`<div class="bar"><i style="width:${cur.page/cur.pages*100}%"></i></div>`:`<label for="bTot">Hoeveel bladzijdes heeft het boek? (mag later)</label><div class="row" style="margin-bottom:6px"><input id="bTot" type="number" min="1" inputmode="numeric"><button class="btn" id="bTotSave" style="flex:0 0 auto">Opslaan</button></div>`}<label for="bNow">Op welke bladzijde ben je nu?</label><div class="row"><input id="bNow" type="number" min="0" ${cur.pages?`max="${cur.pages}"`:''} inputmode="numeric" placeholder="${cur.page}"><button class="btn" id="bLog" style="flex:0 0 auto">Opslaan</button></div><p class="note">Vandaag gelezen: ${(cur.log&&cur.log[k])||0} bladzijdes. Bij 10 of meer vinkt de app je leesgewoonte af.</p>`:'<h2>Nog geen boek</h2><p class="by" style="margin:0">Begin hieronder met een nieuw boek, dan staat het hier groot op de kaft.</p>';
   const fin=S.books.filter(b=>b.done);
   const CL=['#ffc928','#7fb2ff','#ffe28a','#4d86ff','#ffd95e','#b7d0ff'];
   const order=[...S.books.filter(b=>!b.done&&!b.later),...S.books.filter(b=>b.later&&!b.done),...S.books.filter(b=>b.done).reverse()];
   $('doneBooks').innerHTML=order.length?order.map((b,i)=>{const st=b.done?'done':b.later?'later':'now';
     const img=b.cover?`<img class="cv" src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;cv fake&quot; style=&quot;background:${CL[i%CL.length]}&quot;>'+this.alt+'</div>'">`:`<div class="cv fake" style="background:${CL[i%CL.length]}">${esc(b.title)}</div>`;
-    return `<button class="bkc" data-book="${esc(b.id)}" aria-label="${esc(b.title)}"><span class="tag ${st}">${st==='done'?'✓ Uit':st==='later'?'Later':'Leest nu'}</span>${img}${st==='now'?`<span class="pb"><i style="width:${b.page/b.pages*100}%"></i></span>`:''}</button>`}).join(''):'<p class="empty">Je boekenplank is nog leeg. Voeg hierboven je eerste boek toe.</p>';
+    return `<button class="bkc" data-book="${esc(b.id)}" aria-label="${esc(b.title)}"><span class="tag ${st}">${st==='done'?'✓ Uit':st==='later'?'Later':'Leest nu'}</span>${img}${st==='now'&&b.pages?`<span class="pb"><i style="width:${b.page/b.pages*100}%"></i></span>`:''}</button>`}).join(''):'<p class="empty">Je boekenplank is nog leeg. Voeg hierboven je eerste boek toe.</p>';
   // weekgrafiek gewoontes
   const rows=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),x=S.days[dk(dd)];return{l:wd[dd.getDay()],n:x?x.done.length:0,f:x&&x.full}});
   const n=Math.max(1,S.habits.length),tot=rows.reduce((a,r)=>a+r.n,0);
@@ -492,8 +492,7 @@ async function addBook(later){
   let f=null;try{f=$('bFind').dataset.hit?JSON.parse($('bFind').dataset.hit):null}catch(e){}
   if(!f){toast('Kaft zoeken…');f=await lookupBook(t,$('bA').value.trim())}
   const pg=parseInt($('bP').value,10)||(f&&f.pages)||0;
-  if(!later&&!(pg>0))return toast('Vul het aantal bladzijdes in');
-  S.books.push({id:uid(),title:t.slice(0,80),author:($('bA').value.trim()||(f&&f.author)||'').slice(0,60),pages:pg||300,page:0,log:{},cover:f?f.cover:'',later:!!later});
+  S.books.push({id:uid(),title:t.slice(0,80),author:($('bA').value.trim()||(f&&f.author)||'').slice(0,60),pages:pg||0,page:0,log:{},cover:f?f.cover:'',later:!!later});
   $('bT').value=$('bA').value=$('bP').value='';$('bFind').innerHTML='';$('bFind').dataset.hit='';save();render(true);toast(later?'Op je plank gezet':'Veel leesplezier!')}
 let coverTried=false;
 async function fillCovers(){if(coverTried)return;coverTried=true;for(const b of S.books.filter(x=>!x.cover)){const f=await lookupBook(b.title,b.author);if(f){b.cover=f.cover;save();render()}}}
@@ -525,15 +524,16 @@ document.addEventListener('click',e=>{
     if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
   if(b.id==='bAdd'){addBook(false);return}
   if(b.id==='bLater'){addBook(true);return}
+  if(b.id==='bTotSave'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bTot').value,10);if(!cur||!(v>0))return toast('Vul het aantal bladzijdes in');cur.pages=v;save();render(true);toast('Opgeslagen');return}
   if(b.dataset.book){const bk=S.books.find(x=>x.id===b.dataset.book);if(!bk)return;
     if(bk.later){if(S.books.find(x=>!x.done&&!x.later))return toast('Lees eerst je huidige boek uit');bk.later=false;save();render(true);scrollTo(0,0);toast('Je bent begonnen aan '+bk.title)}
-    else if(bk.done)toast(bk.title+' · '+bk.pages+' blz · uit op '+bk.done);else{scrollTo({top:0,behavior:'smooth'})}
+    else if(bk.done)toast(bk.title+(bk.pages?' · '+bk.pages+' blz':'')+' · uit op '+bk.done);else{scrollTo({top:0,behavior:'smooth'})}
     return}
   if(b.id==='bLog'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bNow').value,10);if(!cur||isNaN(v)||v<0)return toast('Vul een bladzijde in');
-    const k=today(),np=Math.min(cur.pages,v),diff=np-cur.page;cur.page=np;cur.log=cur.log||{};cur.log[k]=Math.max(0,(cur.log[k]||0)+diff);
+    const k=today(),np=cur.pages?Math.min(cur.pages,v):v,diff=np-cur.page;cur.page=np;cur.log=cur.log||{};cur.log[k]=Math.max(0,(cur.log[k]||0)+diff);
     const rh=S.habits.find(h=>/lez|lees|blad/i.test(h.name)),d=day(k);
     if(rh&&cur.log[k]>=10&&!d.done.includes(rh.id)){d.done.push(rh.id);S.awards['h:'+k+':'+rh.id]=10;setFull(k);toast('Leesgewoonte afgevinkt, +10')}
-    if(np>=cur.pages){cur.done=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});S.awards['book:'+cur.id]=40;celebrate('Boek uit!',`${cur.title} staat in je lijst. +40 munten.`)}
+    if(cur.pages&&np>=cur.pages){cur.done=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});S.awards['book:'+cur.id]=40;celebrate('Boek uit!',`${cur.title} staat in je lijst. +40 munten.`)}
     save();render(true);return}
   if(b.dataset.h){const k=today(),d=day(k),id=b.dataset.h,i=d.done.indexOf(id);
     if(i<0){d.done.push(id);S.awards['h:'+k+':'+id]=10;toast('+10 munten')}else{d.done.splice(i,1);delete S.awards['h:'+k+':'+id];toast('Teruggezet')}
