@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pim – dagelijkse gewoontes</title>
+<meta name="claude:search" content="Een gewoonte-app voor de telefoon met een rode panda als mascotte, zwart met blauw en geel. Je vinkt dagelijkse gewoontes af, bouwt een reeks (streak) op, verdient munten en houdt je schermtijd bij met beloning en straf. Lijkt op een habit tracker met virtueel huisdier.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pim">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: speels maar strak, als een goede consumenten-app; korte, aanmoedigende zinnen.
+   IDEA: een nachtelijk scorebord van een rode panda: elke afgevinkte dag licht op.
+   PICTURE: Pim de rode panda, groot bovenaan, die meebeweegt met je voortgang.
+   COLOUR and TYPE: zwart, helder blauw veld, geel accent (wens Thomas); Fredoka koppen, Nunito tekst.
+   LAYOUT: één kolom, max 560px, onderbalk met tabbladen, alles met de duim bereikbaar. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#0e1117;--ink:#f3f5f9;--mute:#9ba6b8;--line:#212836;--g:#2f6bff;--g2:#121d36;--o:#ffc928;--o2:#2a2106;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;font-weight:600}
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(160deg,#2f6bff,#1239a8);color:#fff;margin:0 -16px;padding:calc(14px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center}
+.hero h1{font-size:30px}.hero p{margin:6px 0 0;color:#dce6ff;font-size:15px}
+.bubble{background:#fff;color:#14231a;border-radius:16px;padding:10px 12px;font-weight:700;font-size:15px;margin-top:12px;position:relative}
+.bubble:after{content:"";position:absolute;right:-8px;top:18px;border:8px solid transparent;border-left-color:#fff;border-right:0}
+.pim{width:150px;height:160px}
+.pim svg{width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){.pim.bounce svg{animation:b .6s ease}@keyframes b{40%{transform:translateY(-12px) scale(1.04)}}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.stat .num{font-size:30px}.stat small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.stat.fire .num{color:var(--o)}.stat{border-top:3px solid var(--g)}.stat.fire{border-top-color:var(--o)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.card h2{font-size:22px;margin-bottom:4px}.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.habit{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.habit:first-of-type{border-top:0}
+.chk{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--g);background:none;display:grid;place-items:center;cursor:pointer;color:#fff;font-size:24px}
+.chk.on{background:var(--g)}
+.habit .t{flex:1}.habit b{display:block;font-size:17px}.habit span{color:var(--mute);font-size:14px}
+.habit.done b{text-decoration:line-through;color:var(--mute)}
+.late{color:var(--o)!important;font-weight:800}
+.bar{height:12px;background:var(--g2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .4s}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
+.dot{height:34px;border-radius:10px;background:var(--g2);margin-top:4px;display:grid;place-items:center;color:#fff;font-size:16px}
+.dot.full{background:var(--o);color:#000}.dot.frz{background:#7fb2ff}.dot.today{outline:2px solid var(--o);outline-offset:2px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;border:0;border-radius:14px;padding:10px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer}
+.btn.alt{background:var(--g2);color:var(--ink)}.btn.o{background:var(--o);color:#000}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 120px}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;border:0;min-height:54px;border-radius:12px;font-weight:800;font-size:12px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:2px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-selected=true]{color:var(--g);background:var(--g2)}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.banner{background:var(--o2);border:1px solid var(--o);border-radius:16px;padding:12px 14px;margin:12px 0;font-weight:700}
+.st-big{font-family:Fredoka;font-size:44px;font-weight:600}
+.bars .r{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .r b{text-align:right;white-space:nowrap}
+.bars .t{height:16px;background:var(--g2);border-radius:8px;position:relative;overflow:hidden}
+.bars .t i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:8px}.bars .t i.over{background:var(--bad)}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.item svg{width:64px;height:48px}.item b{display:block}.item small{color:var(--mute);display:block;margin-bottom:8px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;margin:8px 0}
+.x{min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;cursor:pointer;font-size:18px}
+textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:13px/1.4 monospace;padding:8px;color:inherit}
+.note{font-size:13px;color:var(--mute)}
+.mood{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mood button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:800}.mood button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.stage{display:inline-block;background:#ffffff26;border-radius:9px;padding:2px 8px;font-size:13px;font-weight:800;margin-left:6px}
+.bk{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.bk:first-child{border-top:0}
+.view{padding-top:0}
+.mini{display:flex;gap:14px;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 2px 8px}
+.mini .mpim{width:64px;height:68px;flex:none}.mini h1{font-size:30px}.mini p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.mini.plain .mpim{width:44px;height:46px}.mini.plain h1{font-size:24px}
+.mpim svg,.bigpim svg{width:100%;height:100%}
+.trailhead{margin:22px 2px 0}.trailhead h2{font-size:24px}
+.path{position:relative;margin:6px 0 18px;padding:10px 0}
+.trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.step{position:relative;display:flex;align-items:center;gap:14px;height:124px;padding-left:var(--x)}
+.step.r{flex-direction:row-reverse;padding-left:0;padding-right:var(--x);text-align:right}
+.node{flex:none;width:78px;height:78px;border-radius:50%;border:4px solid var(--g);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:#000;font:600 30px Fredoka;position:relative;z-index:1;box-shadow:0 6px 0 #0b1f5c}
+.node.on{background:var(--o);border-color:var(--o);box-shadow:0 6px 0 #a87d00}
+.node.next{border-color:var(--o)}
+@media (prefers-reduced-motion:no-preference){.node.next{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 6px 0 #0b1f5c,0 0 0 10px #ffc92833}}}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 #0b1f5c}
+.lbl{flex:1}.lbl b{display:block;font-size:17px;line-height:1.25}.lbl span{color:var(--mute);font-size:14px}
+.step.done .lbl b{color:var(--mute);text-decoration:line-through}
+.walker{position:absolute;width:46px;height:50px;top:-44px;left:50%;transform:translateX(-50%);pointer-events:none}
+.flag .node{border-style:dashed;cursor:default;font-size:15px;color:var(--mute)}.flag .node.on{border-style:solid;color:#000}
+.wkhead{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:end;gap:8px;padding:calc(18px + env(safe-area-inset-top)) 2px 6px;border-bottom:3px solid var(--o)}
+.giant{font:600 clamp(64px,22vw,104px)/.9 Fredoka;color:var(--o);display:block}
+.wkhead p{margin:8px 0 10px;color:var(--mute)}.wkhead .mpim{height:118px}
+.heat{display:grid;gap:6px}.heat .hr{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,26px);gap:5px;align-items:center;font-size:13px}
+.heat .hr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heat i{height:26px;border-radius:7px;background:var(--g2);display:block}.heat i.on{background:var(--o)}.heat i.fz{background:#7fb2ff}
+.heat .hd{color:var(--mute);font-weight:800;text-align:center}
+.cover{margin:14px 0;border-radius:6px 22px 22px 6px;background:linear-gradient(135deg,#2f6bff,#1239a8);color:#fff;padding:26px 22px 22px 34px;position:relative;box-shadow:inset 14px 0 0 var(--o),0 18px 30px #0008}
+.cover h2{font-size:34px;line-height:1.05}.cover .by{color:#dce6ff;margin:6px 0 18px}
+.cover .pg{font:600 72px/.9 Fredoka}.cover .pg small{font-size:20px;color:#dce6ff}
+.cover .bar{background:#ffffff33;margin:14px 0}.cover .bar i{background:var(--o)}
+.cover input{background:#0003;border-color:#fff5;color:#fff}.cover label{color:#fff}.cover .note{color:#dce6ff}
+.cover .btn{background:var(--o);color:#000}
+.shelfh{font-size:24px;margin:24px 2px 8px}
+.shelf{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:12px 10px 0;min-height:190px;border-bottom:10px solid #3a2a12;border-radius:4px}
+.spine{flex:none;width:46px;border-radius:4px 4px 0 0;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;font:600 14px Fredoka;color:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.shelf .empty{color:var(--mute);align-self:center;padding:0 10px}
+.stage-show{position:relative;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 10px}
+.spot{position:absolute;left:50%;top:0;width:340px;height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,#2f6bff66,transparent);pointer-events:none}
+.bigpim{position:relative;width:230px;height:246px;margin:0 auto}
+.purse{position:relative}.purse small{display:block;color:var(--mute);font-weight:800;margin-top:-4px}
+.stage-show p{margin:8px 0 0;color:var(--mute)}
+.shop{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.shop .item{flex:0 0 72%;max-width:260px;scroll-snap-align:start;background:var(--card);padding:18px}
+.shop .item svg{width:120px;height:110px}.shop .item b{font:600 22px Fredoka}
+#v-set .card{border-radius:14px;padding:14px;margin:8px 0}#v-set .card h2{font-size:18px}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:10;padding:20px}
+.modal.on{display:grid}.modal .card{max-width:400px;width:100%;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="view on" id="v-today">
+  <header class="hero">
+    <div>
+      <h1 id="hello">Hoi!</h1>
+      <p><span id="date"></span><span class="stage" id="stage"></span></p>
+      <div class="bubble" id="say">Laten we beginnen.</div>
+    </div>
+    <div class="pim" id="pim" aria-label="Pim de rode panda"></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat fire"><div class="num" id="sStreak">0</div><small>dagen reeks</small></div>
+    <div class="stat"><div class="num" id="sCoins">0</div><small>munten</small></div>
+    <div class="stat"><div class="num" id="sLevel">1</div><small>level Pim</small></div>
+  </div>
+
+    <div id="alerts"></div>
+    <div class="trailhead"><h2>Jouw pad van vandaag</h2><p class="sub" id="prog">0 van 0 gedaan</p></div>
+    <div class="path" id="path"><svg class="trail" id="trail" aria-hidden="true"></svg><div id="habits"></div></div>
+    <div class="card" id="checkin"></div>
+    <div class="card">
+      <h2>Deze week</h2>
+      <p class="sub">Geel = alles gedaan, lichtblauw = reeks bewaard met een bevriezer.</p>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="card">
+      <h2>Zo verdien je munten</h2>
+      <p class="sub" style="margin:0">+10 per gewoonte · +20 als alles af is · +50 bij elke 7 dagen reeks · +15 als je schermtijd onder je doel blijft · tot −30 als je erboven zit.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-week">
+    <header class="wkhead"><div><span class="giant" id="wkPct">0%</span><p id="hbTxt"></p></div><div class="mpim"></div></header>
+    <div class="card">
+      <h2>Schermtijd invullen</h2>
+      <p class="sub">Neem het getal over uit Instellingen → Schermtijd (iPhone) of Digitaal welzijn (Android). Doe het 's avonds, of de volgende ochtend voor gisteren.</p>
+      <div class="row">
+        <div><label for="stDay">Dag</label><select id="stDay"><option value="0">Vandaag</option><option value="1">Gisteren</option></select></div>
+        <div><label for="stH">Uren</label><input id="stH" type="number" min="0" max="24" inputmode="numeric" placeholder="2"></div>
+        <div><label for="stM">Minuten</label><input id="stM" type="number" min="0" max="59" inputmode="numeric" placeholder="30"></div>
+      </div>
+      <button class="btn" id="stSave" style="width:100%;margin-top:12px">Opslaan</button>
+      <p class="sub" style="margin-top:10px" id="stRes"></p>
+    </div>
+    <div class="card">
+      <h2>Gewoontes per dag</h2>
+      <p class="sub">Elk vakje is één gewoonte. Geel is gedaan.</p>
+      <div class="heat" id="hbBars"></div>
+    </div>
+    <div class="card">
+      <h2>Schermtijd, laatste 7 dagen</h2>
+      <p class="sub" id="stGoalTxt"></p>
+      <div class="bars" id="stBars"></div>
+    </div>
+    <div class="card">
+      <h2>Stemming en reflecties</h2>
+      <div id="refls"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-books">
+<header class="mini "><div class="mpim"></div><div><h1>Boeken</h1><p>Je leesvoortgang en je boekenplank</p></div></header>
+    <div class="cover" id="curBook"></div>
+    <div class="card">
+      <h2>Nieuw boek beginnen</h2>
+      <label for="bT">Titel</label><input id="bT" maxlength="80" placeholder="Bijv. De Alchemist">
+      <div class="row"><div><label for="bA">Schrijver</label><input id="bA" maxlength="60"></div><div><label for="bP">Aantal bladzijdes</label><input id="bP" type="number" min="1" inputmode="numeric"></div></div>
+      <button class="btn" id="bAdd" style="width:100%;margin-top:12px">Begin met lezen</button>
+    </div>
+    <h2 class="shelfh">Mijn boekenplank</h2>
+    <div class="shelf" id="doneBooks"></div>
+  </section>
+
+  <section class="view" id="v-shop">
+    <div class="stage-show"><div class="spot"></div><div class="bigpim" id="shopPim"></div><div class="purse"><span class="giant" id="shopCoins">0</span><small>munten</small></div><p>Bevriezers op voorraad: <b id="frz">0</b></p></div>
+    <h2 class="shelfh">Winkel van Pim</h2>
+    <p class="sub" style="padding:0 2px">Kleding is voor de show. Een bevriezer redt je reeks als je één dag mist. Veeg opzij voor meer.</p>
+    <div class="shop" id="shop"></div>
+  </section>
+
+  <section class="view" id="v-set">
+<header class="mini plain"><div class="mpim"></div><div><h1>Instellingen</h1><p>Gewoontes, doelen, agenda en back-up</p></div></header>
+    <div class="card">
+      <h2>Gewoontes</h2>
+      <p class="sub">Naam en tijdstip van de herinnering.</p>
+      <div id="editList"></div>
+      <button class="btn alt" id="addH" style="width:100%;margin-top:6px">+ Gewoonte toevoegen</button>
+    </div>
+    <div class="card">
+      <h2>Schermtijd-doel</h2>
+      <label for="goal">Maximaal per dag (minuten)</label>
+      <input id="goal" type="number" min="15" step="15" inputmode="numeric">
+    </div>
+    <div class="card">
+      <h2>Herinneringen</h2>
+      <p class="sub">De betrouwbaarste trigger: zet je gewoontes als dagelijkse afspraken met alarm in je agenda. Dat werkt ook als deze app dicht is.</p>
+      <button class="btn o" id="ics" style="width:100%">Alle herinneringen in mijn agenda (iPhone, Outlook, Google)</button>
+      <p class="sub" style="margin-top:12px">Of voeg ze één voor één toe aan Google Agenda:</p>
+      <div id="gcal" class="row"></div>
+      <p class="sub" style="margin-top:12px">Meldingen van de app zelf werken alleen als je hem als app op je beginscherm hebt staan.</p>
+      <button class="btn alt" id="notif" style="width:100%">Meldingen aanzetten</button>
+      <p class="note" id="notifTxt"></p>
+    </div>
+    <div class="card">
+      <h2>Stok achter de deur</h2>
+      <p class="sub">Een vriend die je aanspoort. Staat je reeks 's avonds op het spel, dan zet de app een bericht voor je klaar dat je met één tik verstuurt.</p>
+      <div class="row"><div><label for="fN">Naam vriend</label><input id="fN" maxlength="40" placeholder="Bijv. Daan"></div><div><label for="fT">Telefoon (WhatsApp)</label><input id="fT" type="tel" inputmode="tel" placeholder="0612345678"></div></div>
+      <a class="btn alt" id="fTest" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px;line-height:24px">Stuur mijn voortgang via WhatsApp</a>
+    </div>
+    <div class="card">
+      <h2>Back-up</h2>
+      <p class="sub">Je gegevens staan alleen op dit toestel. Kopieer af en toe je back-upcode.</p>
+      <div class="row"><button class="btn alt" id="exp">Kopieer back-up</button><button class="btn alt" id="imp">Zet back-up terug</button></div>
+      <textarea id="bk" placeholder="Plak hier je back-upcode" style="margin-top:10px"></textarea>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>Vandaag</button>
+  <button role="tab" aria-selected="false" data-v="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5q4.5-2 9 0v14q-4.5-2-9 0zM12 5.5q4.5-2 9 0v14q-4.5-2-9 0z"/></svg>Boeken</button>
+  <button role="tab" aria-selected="false" data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Week</button>
+  <button role="tab" aria-selected="false" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/></svg>Winkel</button>
+  <button role="tab" aria-selected="false" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Instellingen</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="card"><div class="pim" id="mPim" style="margin:0 auto"></div><h2 id="mT"></h2><p id="mP"></p><button class="btn" id="mOk" style="width:100%">Top!</button></div></div>
+
+<script>
+{
+const KEY='pim-habits-v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DEF={habits:[{id:'wekker',name:'Wekker vroeg zetten',time:'21:30'},{id:'lezen',name:'10 bladzijdes lezen',time:'20:00'},{id:'duits',name:'15 minuten Duits leren',time:'17:00'}],days:{},awards:{},spent:0,freezes:0,owned:[],wear:[],goal:180,lastCelebrated:0,books:[],friend:{name:'',tel:''}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S)S=JSON.parse(JSON.stringify(DEF));
+for(const k in DEF)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEF[k]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=k=>S.days[k]||(S.days[k]={done:[],full:false});
+const today=()=>dk(new Date());
+
+const ITEMS=[
+ {id:'freeze',name:'Reeks-bevriezer',price:60,info:'Redt je reeks bij één gemiste dag'},
+ {id:'sjaal',name:'Sjaal',price:80,info:'Warm de winter door'},
+ {id:'muts',name:'Muts',price:120,info:'Met een pompon'},
+ {id:'bril',name:'Zonnebril',price:150,info:'Voor de echte doorzetter'},
+ {id:'kroon',name:'Kroon',price:400,info:'Alleen voor kampioenen'}];
+
+/* ---------- Pim, de rode panda (eigen ontwerp) ---------- */
+const STAGES=['Baby-Pim','Kleine Pim','Tiener-Pim','Grote Pim','Legende Pim'];
+const stageOf=()=>Math.min(4,Math.floor((1+Math.floor(earned()/150)-1)/3));
+function pimSVG(mood,wear,sc){
+  const eyes={blij:'<path d="M70 92q8-9 16 0M114 92q8-9 16 0" stroke="#1b0f0a" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    ok:'<circle cx="78" cy="92" r="6.5" fill="#1b0f0a"/><circle cx="122" cy="92" r="6.5" fill="#1b0f0a"/><circle cx="80" cy="90" r="2" fill="#fff"/><circle cx="124" cy="90" r="2" fill="#fff"/>',
+    sip:'<circle cx="78" cy="94" r="6" fill="#1b0f0a"/><circle cx="122" cy="94" r="6" fill="#1b0f0a"/><path d="M66 84l20-6M134 84l-20-6" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M127 104q4 8 0 12q-4-4 0-12z" fill="#7cc6f2"/>',
+    slaap:'<path d="M70 94q8 6 16 0M114 94q8 6 16 0" stroke="#1b0f0a" stroke-width="5" fill="none" stroke-linecap="round"/><text x="150" y="50" font-family="Fredoka" font-size="22" fill="#fff" font-weight="700">z</text><text x="164" y="34" font-family="Fredoka" font-size="16" fill="#fff" font-weight="700">z</text>'}[mood];
+  const mouth={blij:'<path d="M90 118q10 12 20 0" stroke="#1b0f0a" stroke-width="4" fill="#c2453a" stroke-linecap="round"/>',ok:'<path d="M92 118q8 6 16 0" stroke="#1b0f0a" stroke-width="4" fill="none" stroke-linecap="round"/>',sip:'<path d="M91 124q9-8 18 0" stroke="#1b0f0a" stroke-width="4" fill="none" stroke-linecap="round"/>',slaap:'<ellipse cx="100" cy="121" rx="4" ry="3" fill="#1b0f0a"/>'}[mood];
+  const w=new Set(wear||[]);
+  const z=sc||1;
+  return `<svg viewBox="${100-100/z} ${214-214/z} ${200/z} ${214/z}" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="100" cy="206" rx="58" ry="7" fill="#000" opacity=".18"/>
+  <path d="M150 178q42-6 36-48q-4-20-18-22q8 22-6 40q-10 12-24 14z" fill="#c4501f"/><path d="M168 112q8 6 6 14l-12 4q2-10-4-14z M176 140l-12 6q-2 6-6 8l8 6q8-6 10-20z" fill="#7a3415"/>
+  <ellipse cx="100" cy="170" rx="50" ry="38" fill="#e2622b"/><ellipse cx="100" cy="182" rx="30" ry="22" fill="#6b2e14"/>
+  <ellipse cx="74" cy="200" rx="14" ry="9" fill="#3a1a0c"/><ellipse cx="126" cy="200" rx="14" ry="9" fill="#3a1a0c"/>
+  ${w.has('sjaal')?'<path d="M58 140q42 22 84 0l4 14q-46 22-92 0z" fill="#ffc928"/><path d="M122 150l10 30l-14 2l-6-28z" fill="#e0a800"/>':''}
+  <path d="M42 62q-6-34 22-38q12 10 10 30z" fill="#e2622b"/><path d="M50 56q-2-20 12-24q6 8 6 20z" fill="#fff4ea"/>
+  <path d="M158 62q6-34-22-38q-12 10-10 30z" fill="#e2622b"/><path d="M150 56q2-20-12-24q-6 8-6 20z" fill="#fff4ea"/>
+  <ellipse cx="100" cy="96" rx="64" ry="54" fill="#e2622b"/><path d="M40 92q60-30 120 0q-6-46-60-50q-54 4-60 50z" fill="#ec7a43" opacity=".7"/>
+  <path d="M60 104q-10 24 18 30q14 2 22-8q8 10 22 8q28-6 18-30q-8-14-20-8l-20 20l-20-20q-12-6-20 8z" fill="#fff4ea"/>
+  <path d="M64 80q14-8 26 4l-4 26q-18 2-26-10z M136 80q-14-8-26 4l4 26q18 2 26-10z" fill="#7a3415"/>
+  <ellipse cx="78" cy="70" rx="10" ry="5" fill="#fff4ea"/><ellipse cx="122" cy="70" rx="10" ry="5" fill="#fff4ea"/>
+  ${eyes}
+  <path d="M93 106q7-5 14 0q-2 7-7 8q-5-1-7-8z" fill="#1b0f0a"/>${mouth}
+  ${mood==='blij'?'<ellipse cx="64" cy="112" rx="8" ry="5" fill="#f59a8b" opacity=".8"/><ellipse cx="136" cy="112" rx="8" ry="5" fill="#f59a8b" opacity=".8"/>':''}
+  ${w.has('bril')?'<g fill="#1b1b22"><rect x="62" y="82" width="32" height="20" rx="8"/><rect x="106" y="82" width="32" height="20" rx="8"/><rect x="92" y="88" width="16" height="4"/></g><path d="M68 87l8 0" stroke="#fff" stroke-width="3" opacity=".6"/>':''}
+  ${w.has('muts')&&!w.has('kroon')?'<path d="M48 64q52-50 104 0q-4 8-10 8h-84q-6 0-10-8z" fill="#ffc928"/><rect x="50" y="58" width="100" height="14" rx="7" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/>':''}
+  ${w.has('kroon')?'<path d="M64 52l6-30l18 18l12-24l12 24l18-18l6 30z" fill="#f4c430" stroke="#c99a10" stroke-width="3" stroke-linejoin="round"/>':''}
+  </svg>`;
+}
+
+/* ---------- berekeningen ---------- */
+const coins=()=>Object.values(S.awards).reduce((a,b)=>a+b,0)-S.spent;
+const earned=()=>Object.values(S.awards).filter(v=>v>0).reduce((a,b)=>a+b,0);
+const ok=k=>S.days[k]&&(S.days[k].full||S.days[k].frozen);
+function streak(){let n=0,i=ok(dk(ago(0)))?0:1;while(ok(dk(ago(i)))){n++;i++}return n}
+function useFreeze(){ // mist je gisteren, maar liep je reeks daarvoor nog? Dan bevriezer gebruiken
+  const y=dk(ago(1)),y2=dk(ago(2));
+  if(!ok(y)&&ok(y2)&&S.freezes>0){day(y).frozen=true;S.freezes--;save();toast('Bevriezer gebruikt: je reeks is gered!')}
+}
+function setFull(k){
+  const d=day(k),was=d.full;
+  d.done=d.done.filter(id=>S.habits.some(h=>h.id===id));
+  d.full=S.habits.length>0&&d.done.length>=S.habits.length;
+  if(d.full)S.awards['all:'+k]=20;else delete S.awards['all:'+k];
+  if(d.full&&!was&&k===today()){
+    const s=streak();
+    if(s>0&&s%7===0){S.awards['wk:'+k]=50;celebrate(`${s} dagen op rij!`,'Pim is trots op je. Je krijgt 50 bonusmunten.')}
+    else celebrate('Dag voltooid!',`Alles gedaan. Je reeks staat op ${s} ${s===1?'dag':'dagen'}.`);
+  }
+  if(!d.full)delete S.awards['wk:'+k];
+}
+function screenAward(m){if(m<=S.goal)return 15;return-Math.min(30,10*Math.ceil((m-S.goal)/30))}
+function mood(){
+  const t=day(today()),h=new Date().getHours(),y=S.days[dk(ago(1))];
+  if(t.full)return'blij';
+  const yk=dk(ago(1));if(!ok(yk)&&ok(dk(ago(2)))&&h<14)return'sip';
+  if(y&&y.screen!=null&&y.screen>S.goal&&t.done.length===0)return'sip';
+  if(h>=22||h<6)return'slaap';
+  if(h>=21&&t.done.length<S.habits.length)return'sip';
+  return t.done.length?'blij':'ok';
+}
+function say(m){
+  const t=day(today()),left=S.habits.length-t.done.length,y=S.days[dk(ago(1))],s=streak();
+  if(t.full)return s>1?`Wauw, ${s} dagen op rij. Morgen weer?`:'Alles af! Zo begint een reeks.';
+  if(m==='sip'&&!ok(dk(ago(1)))&&ok(dk(ago(2))))return'Je hebt gisteren overgeslagen… ik werd er verdrietig van.';
+  if(m==='sip'&&y&&y.screen>S.goal)return'Gisteren te veel schermtijd. Vandaag goedmaken?';
+  if(m==='sip')return`Nog ${left} te gaan, anders breekt je reeks!`;
+  if(m==='slaap')return'Zzz… vergeet je wekker niet.';
+  if(t.done.length)return`Lekker bezig! Nog ${left} te gaan.`;
+  return s?`Je reeks staat op ${s}. Niet breken!`:'Vink je eerste gewoonte af.';
+}
+
+/* ---------- render ---------- */
+function render(bounce){
+  const k=today(),d=day(k),m=mood();
+  const h=new Date().getHours();
+  $('hello').textContent=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+  $('date').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+  $('pim').innerHTML=pimSVG(m,S.wear,[.72,.8,.88,.95,1][stageOf()]);$('stage').textContent=STAGES[stageOf()];$('say').textContent=say(m);
+  if(bounce){$('pim').classList.remove('bounce');void $('pim').offsetWidth;$('pim').classList.add('bounce')}
+  $('sStreak').textContent=streak();$('sCoins').textContent=coins();$('sLevel').textContent=1+Math.floor(earned()/150);
+  const n=S.habits.length,done=d.done.length;
+  $('prog').textContent=n?`${done} van ${n} gedaan`:'Voeg een gewoonte toe bij Instellingen';
+  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+  const sorted=[...S.habits].sort((a,b)=>a.time.localeCompare(b.time));
+  const X=[4,30,46,18,38,10],sc=[.72,.8,.88,.95,1][stageOf()];let nextSet=false;
+  const steps=sorted.map((x,i)=>{const on=d.done.includes(x.id);const [hh,mm]=x.time.split(':').map(Number);const late=!on&&nowM>=hh*60+mm;
+    const nx=!on&&!nextSet;if(nx)nextSet=true;const side=i%2?'r':'';
+    return `<div class="step ${side} ${on?'done':''}" style="--x:${X[i%X.length]}%"><button class="node ${on?'on':''} ${nx?'next':''}" data-h="${esc(x.id)}" aria-label="${esc(x.name)} ${on?'niet gedaan':'gedaan'}">${on?'✓':i+1}${nx?`<span class="walker">${pimSVG(m,S.wear,sc)}</span>`:''}</button><div class="lbl"><b>${esc(x.name)}</b><span class="${late?'late':''}">${late?'Nu doen! ':''}${esc(x.time)} · +10</span></div></div>`});
+  const fi=sorted.length;
+  steps.push(`<div class="step flag ${fi%2?'r':''}" style="--x:${X[fi%X.length]}%"><div class="node ${d.full?'on':''}">${d.full?'★':'+20'}</div><div class="lbl"><b>${d.full?'Dag voltooid!':'Finish'}</b><span>Alles af = +20 munten en je reeks groeit</span></div></div>`);
+  $('habits').innerHTML=steps.join('');drawTrail();
+  const wd=['zo','ma','di','wo','do','vr','za'];
+  $('week').innerHTML=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),kk=dk(dd),x=S.days[kk];return `<div>${wd[dd.getDay()]}<div class="dot ${x&&x.full?'full':x&&x.frozen?'frz':''} ${i===0?'today':''}">${x&&x.full?'✓':x&&x.frozen?'❄':''}</div></div>`}).join('');
+  const y=S.days[dk(ago(1))];
+  $('alerts').innerHTML=(!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'';
+  renderExtra(k,d,wd);
+  document.querySelectorAll('.mpim').forEach(e=>e.innerHTML=pimSVG(m,S.wear,sc));
+  $('shopPim').innerHTML=pimSVG('blij',S.wear,1);$('shopCoins').textContent=coins();
+  // schermtijd
+  $('stGoalTxt').textContent=`Doel: maximaal ${fmt(S.goal)} per dag.`;
+  const rows=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),x=S.days[dk(dd)];return{l:wd[dd.getDay()],m:x&&x.screen!=null?x.screen:null}});
+  const max=Math.max(S.goal*1.5,...rows.map(r=>r.m||0));
+  $('stBars').innerHTML=rows.map(r=>`<div class="r"><span>${r.l}</span><div class="t">${r.m!=null?`<i class="${r.m>S.goal?'over':''}" style="width:${r.m/max*100}%"></i>`:''}<i style="left:${S.goal/max*100}%;width:2px;background:var(--o);border-radius:0"></i></div><b>${r.m!=null?fmt(r.m):'–'}</b></div>`).join('');
+  // winkel
+  $('frz').textContent=S.freezes;
+  $('shop').innerHTML=ITEMS.map(it=>{const own=S.owned.includes(it.id),wear=S.wear.includes(it.id);
+    const btn=it.id==='freeze'?`<button class="btn sm" data-buy="${it.id}" ${coins()<it.price?'disabled':''}>Koop · ${it.price}</button>`:own?`<button class="btn sm alt" data-wear="${it.id}">${wear?'Uitdoen':'Aandoen'}</button>`:`<button class="btn sm" data-buy="${it.id}" ${coins()<it.price?'disabled':''}>Koop · ${it.price}</button>`;
+    const pic=it.id==='freeze'?'<svg viewBox="0 0 64 48"><path d="M32 4v40M14 14l36 20M50 14L14 34" stroke="#7fb2ff" stroke-width="5" stroke-linecap="round"/></svg>':`<svg viewBox="0 0 200 214" style="height:64px;width:64px">${pimSVG('ok',[it.id]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+    return `<div class="item">${pic}<b>${it.name}</b><small>${it.info}</small>${btn}</div>`}).join('');
+  // instellingen
+  if(!document.activeElement||!document.activeElement.closest('#editList'))
+  $('editList').innerHTML=S.habits.map(x=>`<div class="edit"><input aria-label="Naam" data-en="${esc(x.id)}" value="${esc(x.name)}"><input aria-label="Tijd" type="time" data-et="${esc(x.id)}" value="${esc(x.time)}"><button class="x" data-del="${esc(x.id)}" aria-label="Verwijder ${esc(x.name)}">✕</button></div>`).join('');
+  if(document.activeElement!==$('goal'))$('goal').value=S.goal;
+  $('notifTxt').textContent=!('Notification' in window)?'Dit toestel of deze weergave ondersteunt geen meldingen. Gebruik de agenda-herinneringen.':Notification.permission==='granted'?'Meldingen staan aan (werken terwijl de app open of op de achtergrond actief is).':'';
+}
+function renderExtra(k,d,wd){
+  const h=new Date().getHours();
+  // check-in en reflectie
+  const moods=[1,2,3,4,5];
+  let c='';
+  if(h<12||d.mood==null&&h<18){c=`<h2>Ochtend-check-in</h2><p class="sub">Hoe voel je je en wat is vandaag je belangrijkste doel? +5 munten.</p><div class="mood">${moods.map((x,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?'on':''}" aria-label="Stemming ${i+1} van 5">${i+1}</button>`).join('')}</div><label for="focus">Mijn doel vandaag</label><input id="focus" maxlength="120" value="${esc(d.focus||'')}" placeholder="Bijv. hoofdstuk 3 af en 15 min Duits"><button class="btn" id="ciSave" style="width:100%;margin-top:10px">${d.mood?'Bijwerken':'Check in'}</button>`}
+  else{c=`<h2>Avondreflectie</h2>${d.focus?`<p class="sub">Je doel vanochtend: <b>${esc(d.focus)}</b></p>`:''}<label for="refl">Wat ging goed, wat kan beter?</label><input id="refl" maxlength="200" value="${esc(d.refl||'')}"><div class="row" style="margin-top:4px"><div><label for="rH">Schermtijd vandaag (uren)</label><input id="rH" type="number" min="0" max="24" inputmode="numeric" value="${d.screen!=null?Math.floor(d.screen/60):''}"></div><div><label for="rM">Minuten</label><input id="rM" type="number" min="0" max="59" inputmode="numeric" value="${d.screen!=null?d.screen%60:''}"></div></div><button class="btn" id="rfSave" style="width:100%;margin-top:10px">${d.refl?'Bijwerken':'Dag afsluiten'} · +5</button>`}
+  if(document.activeElement===null||!document.activeElement.closest('#checkin'))$('checkin').innerHTML=c;
+  // vriend: reeks in gevaar
+  const risk=h>=20&&!d.full&&streak()>0&&S.friend.tel;
+  if(risk)$('alerts').innerHTML+=`<div class="banner">Je reeks van ${streak()} dagen staat op het spel. <a class="btn sm o" style="display:inline-block;text-decoration:none" href="${wa(`Hé ${S.friend.name||''}, mijn reeks van ${streak()} dagen staat op het spel. Ik moet nog ${S.habits.length-d.done.length} gewoonte(s) doen vandaag. Houd me eraan!`)}" target="_blank" rel="noopener">Laat ${esc(S.friend.name||'je vriend')} het weten</a></div>`;
+  $('fTest').href=wa(`Hé ${S.friend.name||''}, update van mijn gewoontes: reeks ${streak()} dagen, vandaag ${d.done.length}/${S.habits.length} gedaan.`);
+  if(document.activeElement!==$('fN'))$('fN').value=S.friend.name;if(document.activeElement!==$('fT'))$('fT').value=S.friend.tel;
+  // boeken
+  const cur=S.books.find(b=>!b.done);
+  $('curBook').innerHTML=cur?`<p class="note" style="margin:0 0 6px;font-weight:800">NU AAN HET LEZEN</p><h2>${esc(cur.title)}</h2><p class="by">${esc(cur.author||'Onbekende schrijver')}</p><div class="pg">${cur.page}<small> / ${cur.pages} blz</small></div><div class="bar"><i style="width:${cur.page/cur.pages*100}%"></i></div><label for="bNow">Op welke bladzijde ben je nu?</label><div class="row"><input id="bNow" type="number" min="0" max="${cur.pages}" inputmode="numeric" placeholder="${cur.page}"><button class="btn" id="bLog" style="flex:0 0 auto">Opslaan</button></div><p class="note">Vandaag gelezen: ${(cur.log&&cur.log[k])||0} bladzijdes. Bij 10 of meer vinkt de app je leesgewoonte af.</p>`:'<h2>Nog geen boek</h2><p class="by" style="margin:0">Begin hieronder met een nieuw boek, dan staat het hier groot op de kaft.</p>';
+  const fin=S.books.filter(b=>b.done);
+  const CL=['#ffc928','#7fb2ff','#ffe28a','#4d86ff','#ffd95e','#b7d0ff'];
+  $('doneBooks').innerHTML=fin.length?fin.map((b,i)=>`<div class="spine" title="${esc(b.title)} · ${b.pages} blz · ${esc(b.done)}" style="background:${CL[i%CL.length]};height:${Math.min(180,110+b.pages/8)}px">${esc(b.title.slice(0,24))}</div>`).join(''):'<p class="empty">Je eerste uitgelezen boek komt hier op de plank.</p>';
+  // weekgrafiek gewoontes
+  const rows=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),x=S.days[dk(dd)];return{l:wd[dd.getDay()],n:x?x.done.length:0,f:x&&x.full}});
+  const n=Math.max(1,S.habits.length),tot=rows.reduce((a,r)=>a+r.n,0);
+  $('wkPct').textContent=Math.round(tot/(n*7)*100)+'%';
+  $('hbTxt').textContent=`van je gewoontes gedaan in 7 dagen. ${tot} van ${n*7} afgevinkt, ${rows.filter(r=>r.f).length} dagen helemaal af.`;
+  const dks=[6,5,4,3,2,1,0].map(i=>dk(ago(i)));
+  $('hbBars').innerHTML=`<div class="hr"><span></span>${rows.map(r=>`<span class="hd">${r.l}</span>`).join('')}</div>`+S.habits.map(h=>`<div class="hr"><span>${esc(h.name)}</span>${dks.map(kk=>{const x=S.days[kk];return `<i class="${x&&x.done.includes(h.id)?'on':x&&x.frozen?'fz':''}"></i>`}).join('')}</div>`).join('');
+  const rf=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),x=S.days[dk(dd)];return x&&(x.mood||x.refl)?`<div class="bk"><span><b>${wd[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}</b>${x.focus?`<br><span class="note">Doel: ${esc(x.focus)}</span>`:''}${x.refl?`<br>${esc(x.refl)}`:''}</span><span class="note">${x.mood?'stemming '+x.mood+'/5':''}</span></div>`:''}).join('');
+  $('refls').innerHTML=rf||'<p class="sub" style="margin:0">Doe een ochtend-check-in of avondreflectie, dan verschijnt die hier.</p>';
+  // google agenda links
+  const st=new Date();st.setDate(st.getDate()+1);const ds=st.getFullYear()+pad(st.getMonth()+1)+pad(st.getDate());
+  $('gcal').innerHTML=S.habits.map(x=>{const t=x.time.replace(':','')+'00';const [hh,mm]=x.time.split(':').map(Number);const e=new Date(2000,0,1,hh,mm+15);const te=pad(e.getHours())+pad(e.getMinutes())+'00';
+    const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.name+' (Pim)')+'&dates='+ds+'T'+t+'/'+ds+'T'+te+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('Dagelijkse herinnering van Pim');
+    return `<a class="btn sm alt" style="text-decoration:none;text-align:center" href="${u}" target="_blank" rel="noopener">${esc(x.name)}</a>`}).join('');
+}
+const wa=t=>'https://wa.me/'+(S.friend.tel||'').replace(/\D/g,'').replace(/^0(?=6)/,'31')+'?text='+encodeURIComponent(t);
+function drawTrail(){const p=$('path'),t=$('trail');if(!p||!p.offsetWidth)return;const R=p.getBoundingClientRect();
+  const pts=[...p.querySelectorAll('.node')].map(n=>{const b=n.getBoundingClientRect();return[b.left-R.left+b.width/2,b.top-R.top+b.height/2,n.classList.contains('on')]});
+  let o='';for(let i=1;i<pts.length;i++){const[a,b2]=[pts[i-1],pts[i]];const my=(a[1]+b2[1])/2;const dn=a[2]&&b2[2];
+    o+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${my} ${b2[0]} ${my} ${b2[0]} ${b2[1]}" fill="none" stroke="${dn?'#ffc928':'#2f6bff'}" stroke-width="${dn?10:8}" stroke-linecap="round" ${dn?'':'stroke-dasharray="2 16" opacity=".8"'}/>`}
+  t.innerHTML=o}
+const trailRO=new ResizeObserver(()=>drawTrail());
+const fmt=m=>Math.floor(m/60)+'u '+pad(m%60)+'m';
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+function celebrate(t,p){$('mPim').innerHTML=pimSVG('blij',S.wear);$('mT').textContent=t;$('mP').textContent=p;$('modal').classList.add('on')}
+$('mOk').onclick=()=>$('modal').classList.remove('on');
+function tab(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));scrollTo(0,0)}
+
+/* ---------- acties ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)return tab(b.dataset.v);
+  if(b.dataset.go)return tab(b.dataset.go);
+  if(b.dataset.mood){day(today()).mood=+b.dataset.mood;save();document.querySelectorAll('.mood button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(b.id==='ciSave'){const d=day(today());if(!d.mood)return toast('Kies eerst hoe je je voelt');d.focus=$('focus').value.trim().slice(0,120);S.awards['ci:'+today()]=5;save();b.blur();render(true);toast('Ingecheckt, +5');return}
+  if(b.id==='rfSave'){const d=day(today()),k=today();d.refl=$('refl').value.trim().slice(0,200);const hv=$('rH').value,mv=$('rM').value;
+    if(hv||mv){const tot=Math.min(1440,(parseInt(hv||'0',10)||0)*60+(parseInt(mv||'0',10)||0));d.screen=tot;S.awards['s:'+k]=screenAward(tot)}
+    if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
+  if(b.id==='bAdd'){const t=$('bT').value.trim(),pg=parseInt($('bP').value,10);if(!t||!(pg>0))return toast('Vul titel en aantal bladzijdes in');
+    const cur=S.books.find(x=>!x.done);if(cur)return toast('Lees eerst je huidige boek uit');
+    S.books.push({id:uid(),title:t.slice(0,80),author:$('bA').value.trim().slice(0,60),pages:pg,page:0,log:{}});$('bT').value=$('bA').value=$('bP').value='';save();render();toast('Veel leesplezier!');return}
+  if(b.id==='bLog'){const cur=S.books.find(x=>!x.done),v=parseInt($('bNow').value,10);if(!cur||isNaN(v)||v<0)return toast('Vul een bladzijde in');
+    const k=today(),np=Math.min(cur.pages,v),diff=np-cur.page;cur.page=np;cur.log=cur.log||{};cur.log[k]=Math.max(0,(cur.log[k]||0)+diff);
+    const rh=S.habits.find(h=>/lez|lees|blad/i.test(h.name)),d=day(k);
+    if(rh&&cur.log[k]>=10&&!d.done.includes(rh.id)){d.done.push(rh.id);S.awards['h:'+k+':'+rh.id]=10;setFull(k);toast('Leesgewoonte afgevinkt, +10')}
+    if(np>=cur.pages){cur.done=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});S.awards['book:'+cur.id]=40;celebrate('Boek uit!',`${cur.title} staat in je lijst. +40 munten.`)}
+    save();render(true);return}
+  if(b.dataset.h){const k=today(),d=day(k),id=b.dataset.h,i=d.done.indexOf(id);
+    if(i<0){d.done.push(id);S.awards['h:'+k+':'+id]=10;toast('+10 munten')}else{d.done.splice(i,1);delete S.awards['h:'+k+':'+id];toast('Teruggezet')}
+    setFull(k);save();render(i<0);return}
+  if(b.dataset.buy){const it=ITEMS.find(x=>x.id===b.dataset.buy);if(coins()<it.price)return;S.spent+=it.price;
+    if(it.id==='freeze')S.freezes++;else{S.owned.push(it.id);S.wear.push(it.id)}save();render(true);toast(it.name+' gekocht!');return}
+  if(b.dataset.wear){const id=b.dataset.wear,i=S.wear.indexOf(id);i<0?S.wear.push(id):S.wear.splice(i,1);save();render(true);return}
+  if(b.dataset.del){if(S.habits.length<=1)return toast('Houd minstens één gewoonte');S.habits=S.habits.filter(x=>x.id!==b.dataset.del);setFull(today());save();document.activeElement.blur();render();return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.en){const h=S.habits.find(x=>x.id===t.dataset.en);if(h&&t.value.trim())h.name=t.value.trim().slice(0,60);save();render()}
+  if(t.dataset.et){const h=S.habits.find(x=>x.id===t.dataset.et);if(h&&t.value)h.time=t.value;save();render()}
+  if(t.id==='fN'||t.id==='fT'){S.friend={name:$('fN').value.trim().slice(0,40),tel:$('fT').value.trim().slice(0,20)};save();toast('Opgeslagen')}
+  if(t.id==='goal'){const v=parseInt(t.value,10);if(v>=15&&v<=1440){S.goal=v;for(const k in S.days)if(S.days[k].screen!=null)S.awards['s:'+k]=screenAward(S.days[k].screen);save();render();toast('Doel opgeslagen')}}
+});
+$('addH').onclick=()=>{S.habits.push({id:uid(),name:'Nieuwe gewoonte',time:'19:00'});setFull(today());save();render();const ins=document.querySelectorAll('#editList [data-en]');const last=ins[ins.length-1];last.focus();last.select()};
+$('stSave').onclick=()=>{
+  const h=parseInt($('stH').value||'0',10),m=parseInt($('stM').value||'0',10);
+  if(isNaN(h)||isNaN(m)||h<0||m<0||h>24||m>59||(!$('stH').value&&!$('stM').value))return toast('Vul uren en/of minuten in');
+  const tot=Math.min(1440,h*60+m),k=dk(ago(+$('stDay').value));day(k).screen=tot;const a=screenAward(tot);S.awards['s:'+k]=a;save();render(true);
+  $('stRes').textContent=a>0?`Netjes: ${fmt(tot)} is onder je doel. +${a} munten, Pim is blij.`:`${fmt(tot)} is ${fmt(tot-S.goal)} boven je doel. ${a} munten. Pim baalt.`;
+  $('stH').value='';$('stM').value='';
+};
+$('exp').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bk').value=code;try{await navigator.clipboard.writeText(code);toast('Back-up gekopieerd')}catch(e){$('bk').select();toast('Selecteer en kopieer de code hieronder')}};
+$('imp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('bk').value.trim()))));if(!o||!Array.isArray(o.habits))throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);save();render(true);toast('Back-up teruggezet')}catch(e){toast('Die code klopt niet')}};
+
+/* ---------- agenda-herinneringen (.ics) ---------- */
+function ics(){
+  const st=new Date();st.setDate(st.getDate()+1);const ds=st.getFullYear()+pad(st.getMonth()+1)+pad(st.getDate());
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=[...S.habits,{id:'schermtijd',name:'Schermtijd invullen bij Pim',time:'21:45'}].map(h=>['BEGIN:VEVENT','UID:pim-'+h.id+'@gewoonte','DTSTAMP:'+stamp,'DTSTART:'+ds+'T'+h.time.replace(':','')+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+h.name.replace(/[,;\\]/g,' ')+' (Pim)','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+h.name.replace(/[,;\\]/g,' '),'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pim//Gewoontes//NL','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+}
+let dl=null;
+$('ics').onclick=async()=>{const data=ics();
+  if(dl){try{await dl.save({filename:'pim-herinneringen.ics',data});toast('Open het bestand om toe te voegen');return}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download='pim-herinneringen.ics';document.body.appendChild(a);a.click();a.remove();toast('Open het bestand om toe te voegen')}catch(e){toast('Downloaden lukt hier niet')}
+};
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}
+
+/* ---------- meldingen (alleen als geïnstalleerde app) ---------- */
+let reg=null;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{})}
+$('notif').onclick=async()=>{if(!('Notification' in window))return toast('Niet beschikbaar hier');try{const p=await Notification.requestPermission();toast(p==='granted'?'Meldingen staan aan':'Meldingen geweigerd');render()}catch(e){toast('Niet beschikbaar hier')}};
+function tick(){
+  const k=today(),d=day(k),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  S.notified=S.notified||{};
+  for(const h of S.habits){const [hh,mm]=h.time.split(':').map(Number);const key=k+':'+h.id;
+    if(!d.done.includes(h.id)&&nm>=hh*60+mm&&nm<hh*60+mm+90&&!S.notified[key]){S.notified[key]=1;save();
+      const body='Pim wacht op je: '+h.name;
+      try{if('Notification' in window&&Notification.permission==='granted'){reg?reg.showNotification('Tijd voor je gewoonte',{body,icon:'icon-192.png',tag:key}):new Notification('Tijd voor je gewoonte',{body})}}catch(e){}
+      toast(body)}}
+  for(const x in S.notified)if(!x.startsWith(k))delete S.notified[x];
+}
+useFreeze();render();tick();trailRO.observe($('path'));
+setInterval(()=>{tick();render()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){useFreeze();tick();render()}});
+}
+</script>
+</body>
+</html>
