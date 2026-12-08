@@ -305,7 +305,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <div class="row"><button class="btn alt" id="exp">Kopieer back-up</button><button class="btn alt" id="imp">Zet back-up terug</button></div>
       <textarea id="bk" placeholder="Plak hier je back-upcode" style="margin-top:10px"></textarea>
     </div>
-      <p class="note" style="text-align:center;margin:18px 0 0">Pim versie 8 dec · 3</p>
+      <p class="note" style="text-align:center;margin:18px 0 0">Pim versie 9 dec · 1</p>
   </section>
 </div>
 
@@ -479,8 +479,9 @@ function renderExtra(k,d,wd){
   // check-in en reflectie
   const moods=[1,2,3,4,5];
   let c='';
-  if(h<12||d.mood==null&&h<18){c=`<h2>Ochtend-check-in</h2><p class="sub">Hoe voel je je en wat is vandaag je belangrijkste doel? +5 munten.</p><div class="mood">${moods.map((x,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?'on':''}" aria-label="Stemming ${i+1} van 5">${i+1}</button>`).join('')}</div><label for="focus">Mijn doel vandaag</label><input id="focus" maxlength="120" value="${esc(d.focus||'')}" placeholder="Bijv. hoofdstuk 3 af en 15 min Duits"><div class="row" style="margin-top:10px"><button class="btn" id="ciSave">${d.mood?'Bijwerken':'Check in'}</button><button class="btn alt" id="ciPaste">Plak uit wekker</button></div>`}
-  else{c=`<h2>Avondreflectie · ${esc(S.reflTime)}</h2>${d.focus?`<p class="sub">Je doel vanochtend: <b>${esc(d.focus)}</b></p>`:''}<label for="refl">Wat ging goed, wat kan beter?</label><input id="refl" maxlength="200" value="${esc(d.refl||'')}"><div class="row" style="margin-top:4px"><div><label for="rH">Schermtijd vandaag (uren)</label><input id="rH" type="number" min="0" max="24" inputmode="numeric" value="${d.screen!=null?Math.floor(d.screen/60):''}"></div><div><label for="rM">Minuten</label><input id="rM" type="number" min="0" max="59" inputmode="numeric" value="${d.screen!=null?d.screen%60:''}"></div></div><button class="btn" id="rfSave" style="width:100%;margin-top:10px">${d.refl?'Bijwerken':'Dag afsluiten'} · +5</button>`}
+  const yk=dk(ago(1)),lateRefl=h<9&&!(S.days[yk]&&S.days[yk].refl);
+  if(!lateRefl&&(h<12||d.mood==null&&h<18)){c=`<h2>Ochtend-check-in</h2><p class="sub">Hoe voel je je en wat is vandaag je belangrijkste doel? +5 munten.</p><div class="mood">${moods.map((x,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?'on':''}" aria-label="Stemming ${i+1} van 5">${i+1}</button>`).join('')}</div><label for="focus">Mijn doel vandaag</label><input id="focus" maxlength="120" value="${esc(d.focus||'')}" placeholder="Bijv. hoofdstuk 3 af en 15 min Duits"><div class="row" style="margin-top:10px"><button class="btn" id="ciSave">${d.mood?'Bijwerken':'Check in'}</button><button class="btn alt" id="ciPaste">Plak uit wekker</button></div>`}
+  else{const rk=lateRefl?yk:k,d2=day(rk);c=`<h2>Avondreflectie${lateRefl?' van gisteren':' · '+esc(S.reflTime)}</h2>${lateRefl?'<p class="sub">Kan nog tot 09:00 en telt voor gisteren.</p>':''}${d2.focus?`<p class="sub">Je doel vanochtend: <b>${esc(d2.focus)}</b></p>`:''}<label for="refl">Wat ging goed, wat kan beter?</label><input id="refl" maxlength="200" value="${esc(d2.refl||'')}"><div class="row" style="margin-top:4px"><div><label for="rH">Schermtijd vandaag (uren)</label><input id="rH" type="number" min="0" max="24" inputmode="numeric" value="${d2.screen!=null?Math.floor(d2.screen/60):''}"></div><div><label for="rM">Minuten</label><input id="rM" type="number" min="0" max="59" inputmode="numeric" value="${d2.screen!=null?d2.screen%60:''}"></div></div><button class="btn" id="rfSave" data-k="${rk}" style="width:100%;margin-top:10px">${d2.refl?'Bijwerken':'Dag afsluiten'} · +5</button>`}
   if(document.activeElement===null||!document.activeElement.closest('#checkin'))$('checkin').innerHTML=c;
   // vriend: reeks in gevaar
   const risk=h>=20&&!d.full&&streak()>0&&S.friend.tel;
@@ -578,7 +579,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.go)return tab(b.dataset.go);
   if(b.dataset.mood){day(today()).mood=+b.dataset.mood;save();document.querySelectorAll('.mood button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='ciSave'){const d=day(today());if(!d.mood)return toast('Kies eerst hoe je je voelt');d.focus=$('focus').value.trim().slice(0,120);S.awards['ci:'+today()]=5;save();b.blur();render(true);toast('Ingecheckt, +5');return}
-  if(b.id==='rfSave'){const d=day(today()),k=today();d.refl=$('refl').value.trim().slice(0,200);const hv=$('rH').value,mv=$('rM').value;
+  if(b.id==='rfSave'){const k=b.dataset.k||today(),d=day(k);d.refl=$('refl').value.trim().slice(0,200);const hv=$('rH').value,mv=$('rM').value;
     if(hv||mv){const tot=Math.min(1440,(parseInt(hv||'0',10)||0)*60+(parseInt(mv||'0',10)||0));d.screen=tot;S.awards['s:'+k]=screenAward(tot)}
     if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
   if(b.id==='wakeBtn'){const n=new Date();day(today()).wake=pad(n.getHours())+':'+pad(n.getMinutes());save();render(true);const t=new Date(n.getTime()+20*60000);toast('Goedemorgen! Duits om '+pad(t.getHours())+':'+pad(t.getMinutes()));return}
