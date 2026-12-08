@@ -262,6 +262,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <p class="sub">Naam en tijdstip van de herinnering.</p>
       <div id="editList"></div>
       <button class="btn alt" id="addH" style="width:100%;margin-top:6px">+ Gewoonte toevoegen</button>
+      <button class="btn o" id="syncBtn2" style="width:100%;margin-top:8px;display:none">Wijzigingen naar mijn agenda sturen</button>
     </div>
     <div class="card">
       <h2>Schermtijd-doel</h2>
@@ -440,6 +441,7 @@ function render(bounce){
   $('week').innerHTML=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),kk=dk(dd),x=S.days[kk];return `<div>${wd[dd.getDay()]}<div class="dot ${x&&x.full?'full':x&&x.frozen?'frz':''} ${i===0?'today':''}">${x&&x.full?'✓':x&&x.frozen?'❄':''}</div></div>`}).join('');
   const y=S.days[dk(ago(1))];
   const wakeB=new Date().getHours()>=4&&new Date().getHours()<12&&!d.wake&&S.habits.some(h=>/duits/i.test(h.name))&&!d.done.some(id=>/duits/i.test((S.habits.find(h=>h.id===id)||{}).name||''))?'<div class="banner">Net wakker? Tik op de knop, dan plant Pim je Duits over 20 minuten. <button class="btn sm o" id="wakeBtn">Ik ben op</button></div>':'';
+  $('syncBtn2').style.display=Object.keys(S.gcal.dirty||{}).length||(S.gcal.del||[]).length?'block':'none';
   const dirtyB=Object.keys(S.gcal.dirty||{}).length||(S.gcal.del||[]).length?'<div class="banner">Je hebt tijden aangepast. Je agenda loopt nog achter. <button class="btn sm o" id="syncBtn">Agenda bijwerken</button></div>':'';
   $('alerts').innerHTML=dirtyB+wakeB+((!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'');
   renderExtra(k,d,wd);renderCal();
@@ -570,7 +572,7 @@ document.addEventListener('click',e=>{
   if(b.id==='ciPaste'){(async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){return toast('Plakken lukt niet, tik nog eens en kies Plak')}
     const g=/doel\s*:\s*([^|\n]+)/i.exec(t),m=/stemming\s*:\s*(\d)/i.exec(t);if(!g)return toast('Geen check-in gevonden op je klembord');
     const d=day(today());d.focus=g[1].trim().slice(0,120);if(m&&+m[1]>=1&&+m[1]<=5)d.mood=+m[1];if(!d.mood)d.mood=3;S.awards['ci:'+today()]=5;save();render(true);toast('Check-in overgenomen, +5')})();return}
-  if(b.id==='syncBtn'){syncHabits(true);return}
+  if(b.id==='syncBtn'||b.id==='syncBtn2'){syncHabits(true);return}
   if(b.id==='bAdd'){addBook(false);return}
   if(b.id==='bLater'){addBook(true);return}
   if(b.id==='bTotSave'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bTot').value,10);if(!cur||!(v>0))return toast('Vul het aantal bladzijdes in');cur.pages=v;save();render(true);toast('Opgeslagen');return}
