@@ -273,7 +273,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <p class="sub">Plak hier je Google Client ID (eenmalig). Daarna toont Pim je afspraken van vandaag en morgen en geeft hij 10 minuten van tevoren een seintje.</p>
       <label for="gcid">Google Client ID</label>
       <input id="gcid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off">
-      <p class="note">Alleen-lezen toegang. Je afspraken blijven op je telefoon en gaan nergens anders heen.</p>
+      <p class="note">Pim leest je afspraken en houdt de herinneringen van je gewoontes in je agenda gelijk met de tijden hier. Verander je een tijd of naam, dan past Pim de afspraak "… (Pim)" aan. Duits loopt via je wekker en blijft buiten je agenda.</p>
     </div>
     <div class="card">
       <h2>Herinneringen</h2>
@@ -326,6 +326,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S=JSON.parse(JSON.stringify(DEF));
 for(const k in DEF)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEF[k]));
 if(!S.gcal.cid)S.gcal.cid=DEF.gcal.cid;
+if(!S.migDuits){S.habits.forEach(h=>{if(/duits/i.test(h.name))h.noCal=true});S.migDuits=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={done:[],full:false});
 const today=()=>dk(new Date());
@@ -435,7 +436,8 @@ function render(bounce){
   $('week').innerHTML=[6,5,4,3,2,1,0].map(i=>{const dd=ago(i),kk=dk(dd),x=S.days[kk];return `<div>${wd[dd.getDay()]}<div class="dot ${x&&x.full?'full':x&&x.frozen?'frz':''} ${i===0?'today':''}">${x&&x.full?'✓':x&&x.frozen?'❄':''}</div></div>`}).join('');
   const y=S.days[dk(ago(1))];
   const wakeB=new Date().getHours()>=4&&new Date().getHours()<12&&!d.wake&&S.habits.some(h=>/duits/i.test(h.name))&&!d.done.some(id=>/duits/i.test((S.habits.find(h=>h.id===id)||{}).name||''))?'<div class="banner">Net wakker? Tik op de knop, dan plant Pim je Duits over 20 minuten. <button class="btn sm o" id="wakeBtn">Ik ben op</button></div>':'';
-  $('alerts').innerHTML=wakeB+((!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'');
+  const dirtyB=Object.keys(S.gcal.dirty||{}).length||(S.gcal.del||[]).length?'<div class="banner">Je hebt tijden aangepast. Je agenda loopt nog achter. <button class="btn sm o" id="syncBtn">Agenda bijwerken</button></div>':'';
+  $('alerts').innerHTML=dirtyB+wakeB+((!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'');
   renderExtra(k,d,wd);renderCal();if(document.activeElement!==$('gcid'))$('gcid').value=S.gcal.cid||'';
   document.querySelectorAll('.mpim').forEach(e=>e.innerHTML=pimSVG(m,S.wear,sc));
   $('shopPim').innerHTML=pimSVG('blij',S.wear,1);$('shopCoins').textContent=coins();
@@ -558,6 +560,7 @@ document.addEventListener('click',e=>{
     if(hv||mv){const tot=Math.min(1440,(parseInt(hv||'0',10)||0)*60+(parseInt(mv||'0',10)||0));d.screen=tot;S.awards['s:'+k]=screenAward(tot)}
     if(!d.refl&&!(hv||mv))return toast('Schrijf iets of vul je schermtijd in');S.awards['rf:'+k]=5;save();b.blur();render(true);toast('Dag afgesloten, +5');return}
   if(b.id==='wakeBtn'){const n=new Date();day(today()).wake=pad(n.getHours())+':'+pad(n.getMinutes());save();render(true);const t=new Date(n.getTime()+20*60000);toast('Goedemorgen! Duits om '+pad(t.getHours())+':'+pad(t.getMinutes()));return}
+  if(b.id==='syncBtn'){syncHabits(true);return}
   if(b.id==='bAdd'){addBook(false);return}
   if(b.id==='bLater'){addBook(true);return}
   if(b.id==='bTotSave'){const cur=S.books.find(x=>!x.done&&!x.later),v=parseInt($('bTot').value,10);if(!cur||!(v>0))return toast('Vul het aantal bladzijdes in');cur.pages=v;save();render(true);toast('Opgeslagen');return}
@@ -577,16 +580,16 @@ document.addEventListener('click',e=>{
   if(b.dataset.buy){const it=ITEMS.find(x=>x.id===b.dataset.buy);if(coins()<it.price)return;S.spent+=it.price;
     if(it.id==='freeze')S.freezes++;else{S.owned.push(it.id);S.wear.push(it.id)}save();render(true);toast(it.name+' gekocht!');return}
   if(b.dataset.wear){const id=b.dataset.wear,i=S.wear.indexOf(id);i<0?S.wear.push(id):S.wear.splice(i,1);save();render(true);return}
-  if(b.dataset.del){if(S.habits.length<=1)return toast('Houd minstens één gewoonte');S.habits=S.habits.filter(x=>x.id!==b.dataset.del);setFull(today());save();document.activeElement.blur();render();return}
+  if(b.dataset.del){if(S.habits.length<=1)return toast('Houd minstens één gewoonte');const gone=S.habits.find(x=>x.id===b.dataset.del);if(gone&&!gone.noCal){S.gcal.del=S.gcal.del||[];S.gcal.del.push({ev:gone.ev||'',name:gone.name});delete (S.gcal.dirty||{})[gone.id];setTimeout(()=>syncHabits(true),50)}S.habits=S.habits.filter(x=>x.id!==b.dataset.del);setFull(today());save();document.activeElement.blur();render();return}
 });
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.en){const h=S.habits.find(x=>x.id===t.dataset.en);if(h&&t.value.trim())h.name=t.value.trim().slice(0,60);save();render()}
-  if(t.dataset.et){const h=S.habits.find(x=>x.id===t.dataset.et);if(h&&t.value)h.time=t.value;save();render()}
+  if(t.dataset.en){const h=S.habits.find(x=>x.id===t.dataset.en);if(h&&t.value.trim()&&t.value.trim()!==h.name){if(!h.oldName)h.oldName=h.name;h.name=t.value.trim().slice(0,60);markDirty(h)}save();render()}
+  if(t.dataset.et){const h=S.habits.find(x=>x.id===t.dataset.et);if(h&&t.value&&t.value!==h.time){h.time=t.value;markDirty(h)}save();render()}
   if(t.id==='gcid'){S.gcal.cid=t.value.trim().slice(0,200);save();toast('Client ID opgeslagen')}
   if(t.id==='fN'||t.id==='fT'){S.friend={name:$('fN').value.trim().slice(0,40),tel:$('fT').value.trim().slice(0,20)};save();toast('Opgeslagen')}
   if(t.id==='goal'){const v=parseInt(t.value,10);if(v>=15&&v<=1440){S.goal=v;for(const k in S.days)if(S.days[k].screen!=null)S.awards['s:'+k]=screenAward(S.days[k].screen);save();render();toast('Doel opgeslagen')}}
 });
-$('addH').onclick=()=>{S.habits.push({id:uid(),name:'Nieuwe gewoonte',time:'19:00'});setFull(today());save();render();const ins=document.querySelectorAll('#editList [data-en]');const last=ins[ins.length-1];last.focus();last.select()};
+$('addH').onclick=()=>{const nh={id:uid(),name:'Nieuwe gewoonte',time:'19:00'};S.habits.push(nh);markDirty(nh,true);setFull(today());save();render();const ins=document.querySelectorAll('#editList [data-en]');const last=ins[ins.length-1];last.focus();last.select()};
 $('stSave').onclick=()=>{
   const h=parseInt($('stH').value||'0',10),m=parseInt($('stM').value||'0',10);
   if(isNaN(h)||isNaN(m)||h<0||m<0||h>24||m>59||(!$('stH').value&&!$('stM').value))return toast('Vul uren en/of minuten in');
@@ -623,8 +626,8 @@ async function calConnect(){
   if(!S.gcal.cid){toast('Vul eerst je Google Client ID in');tab('set');setTimeout(()=>$('gcid').focus(),200);return}
   if(gTok&&gTok.exp>Date.now()+60000)return calFetch();
   try{await loadGIS()}catch(e){return toast('Koppelen werkt alleen in de app op je beginscherm')}
-  try{google.accounts.oauth2.initTokenClient({client_id:S.gcal.cid,scope:'https://www.googleapis.com/auth/calendar.readonly',
-    callback:r=>{if(r&&r.access_token){gTok={t:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000};S.gcal.on=true;save();calFetch()}else toast('Koppelen geannuleerd')},
+  try{google.accounts.oauth2.initTokenClient({client_id:S.gcal.cid,scope:'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events',
+    callback:r=>{if(r&&r.access_token){gTok={t:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000};S.gcal.on=true;save();calFetch().then(()=>syncHabits())}else toast('Koppelen geannuleerd')},
     error_callback:()=>toast('Koppelen niet gelukt')}).requestAccessToken()}catch(e){toast('Controleer je Client ID')}
 }
 async function calFetch(){
@@ -641,6 +644,32 @@ async function calFetch(){
     all.sort((a,b)=>new Date(a.s)-new Date(b.s));S.gcal.events=all;S.gcal.pim=pimEv;S.gcal.fetched=Date.now();save();render();toast('Agenda bijgewerkt')
   }catch(e){toast('Agenda ophalen mislukt')}
 }
+/* ---------- gewoontes -> Google Agenda ---------- */
+function markDirty(h,quiet){if(h.noCal)return;S.gcal.dirty=S.gcal.dirty||{};S.gcal.dirty[h.id]=1;save();if(gTok&&gTok.exp>Date.now()+60000)syncHabits();else if(!quiet&&S.gcal.on)toast('Tik op Agenda bijwerken om je agenda aan te passen')}
+async function gapi(path,opt){const r=await fetch('https://www.googleapis.com/calendar/v3'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+gTok.t,'Content-Type':'application/json'}}));if(r.status===204||r.status===410)return{};if(!r.ok)throw new Error(String(r.status));return r.json()}
+let syncing=false;
+async function syncHabits(interactive){
+  const dirty=Object.keys(S.gcal.dirty||{}),del=S.gcal.del||[];if(!dirty.length&&!del.length)return;
+  if(!gTok||gTok.exp<Date.now()+60000){if(interactive)calConnect();return}
+  if(syncing)return;syncing=true;
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Amsterdam',k=today();
+    const list=await gapi('/calendars/primary/events?'+new URLSearchParams({q:'Pim',maxResults:'250',singleEvents:'false'}));
+    const masters=(list.items||[]).filter(e=>e.recurrence&&e.status!=='cancelled');
+    const findEv=(id,names)=>masters.find(e=>e.id===id)||masters.find(e=>names.includes(e.summary));
+    for(const x of del){const ev=findEv(x.ev,[x.name+' (Pim)']);if(ev)await gapi('/calendars/primary/events/'+ev.id,{method:'DELETE'})}
+    S.gcal.del=[];
+    let n=0;
+    for(const id of dirty){const h=S.habits.find(x=>x.id===id);if(!h||h.noCal){delete S.gcal.dirty[id];continue}
+      const [hh,mm]=h.time.split(':').map(Number),e=new Date(2000,0,1,hh,mm+15);
+      const body={summary:h.name+' (Pim)',start:{dateTime:k+'T'+h.time+':00',timeZone:tz},end:{dateTime:k+'T'+pad(e.getHours())+':'+pad(e.getMinutes())+':00',timeZone:tz}};
+      const ev=findEv(h.ev,[h.name+' (Pim)',(h.oldName||'')+' (Pim)']);
+      const res=ev?await gapi('/calendars/primary/events/'+ev.id,{method:'PATCH',body:JSON.stringify(body)})
+        :await gapi('/calendars/primary/events',{method:'POST',body:JSON.stringify(Object.assign(body,{recurrence:['RRULE:FREQ=DAILY'],reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]},colorId:'5',transparency:'transparent',description:'Dagelijkse gewoonte uit Pim: '+location.href.split('#')[0]}))});
+      h.ev=res.id||h.ev;delete h.oldName;delete S.gcal.dirty[id];n++}
+    save();render();toast(n||del.length?'Agenda bijgewerkt':'Agenda klopt al')
+  }catch(e){toast(String(e.message)==='403'?'Geef Pim schrijfrechten: tik op Koppel Google Agenda':'Agenda bijwerken mislukt, probeer later opnieuw');if(String(e.message)==='403'){gTok=null}}
+  syncing=false}
 function effTime(h,k){
   const ev=(S.gcal.pim||[]).filter(e=>!e.rec&&dk(new Date(e.s))===k&&e.t.toLowerCase()===h.name.toLowerCase()).pop();
   if(ev){const t=new Date(ev.s);return{time:pad(t.getHours())+':'+pad(t.getMinutes()),src:'na je wekker'}}
