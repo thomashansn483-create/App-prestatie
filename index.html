@@ -262,6 +262,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <p class="sub">Naam en tijdstip van de herinnering.</p>
       <div id="editList"></div>
       <button class="btn alt" id="addH" style="width:100%;margin-top:6px">+ Gewoonte toevoegen</button>
+      <div class="edit" style="grid-template-columns:minmax(0,1fr) 110px 44px;align-items:center"><label for="reflT" style="margin:0">Avondreflectie met Pim (review + schermtijd)</label><input id="reflT" type="time" aria-label="Tijd avondreflectie"><span></span></div>
       <button class="btn o" id="syncBtn2" style="width:100%;margin-top:8px;display:none">Wijzigingen naar mijn agenda sturen</button>
     </div>
     <div class="card">
@@ -321,7 +322,7 @@ const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const DEF={habits:[{id:'wekker',name:'Wekker vroeg zetten',time:'21:30'},{id:'lezen',name:'10 bladzijdes lezen',time:'20:00'},{id:'duits',name:'15 minuten Duits leren',time:'17:00'}],days:{},awards:{},spent:0,freezes:0,owned:[],wear:[],goal:180,lastCelebrated:0,books:[],friend:{name:'',tel:''},gcal:{cid:'1026452308947-56doi7e26cq69svjare6stl23o63l59k.apps.googleusercontent.com',events:[],fetched:0}};
+const DEF={habits:[{id:'wekker',name:'Wekker vroeg zetten',time:'21:30'},{id:'lezen',name:'10 bladzijdes lezen',time:'20:00'},{id:'duits',name:'15 minuten Duits leren',time:'17:00'}],days:{},awards:{},spent:0,freezes:0,owned:[],wear:[],goal:180,lastCelebrated:0,books:[],friend:{name:'',tel:''},reflTime:'21:45',gcal:{cid:'1026452308947-56doi7e26cq69svjare6stl23o63l59k.apps.googleusercontent.com',events:[],fetched:0}};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S=JSON.parse(JSON.stringify(DEF));
@@ -446,7 +447,7 @@ function render(bounce){
   $('alerts').innerHTML=dirtyB+wakeB+((!y||y.screen==null)&&new Date().getHours()<14?'<div class="banner">Vul je schermtijd van gisteren in voor munten. <button class="btn sm o" data-go="week">Invullen</button></div>':'');
   renderExtra(k,d,wd);renderCal();
   {const ci=$('checkin'),th=document.querySelector('.trailhead');const am=new Date().getHours()<12&&!d.mood;
-   if(am&&ci.nextElementSibling!==th)th.before(ci);else if(!am&&ci.previousElementSibling!==$('calCard'))$('calCard').after(ci)}if(document.activeElement!==$('gcid'))$('gcid').value=S.gcal.cid||'';
+   if(am&&ci.nextElementSibling!==th)th.before(ci);else if(!am&&ci.previousElementSibling!==$('calCard'))$('calCard').after(ci)}if(document.activeElement!==$('reflT'))$('reflT').value=S.reflTime;if(document.activeElement!==$('gcid'))$('gcid').value=S.gcal.cid||'';
   document.querySelectorAll('.mpim').forEach(e=>e.innerHTML=pimSVG(m,S.wear,sc));
   $('shopPim').innerHTML=pimSVG('blij',S.wear,1);$('shopCoins').textContent=coins();
   // schermtijd
@@ -472,7 +473,7 @@ function renderExtra(k,d,wd){
   const moods=[1,2,3,4,5];
   let c='';
   if(h<12||d.mood==null&&h<18){c=`<h2>Ochtend-check-in</h2><p class="sub">Hoe voel je je en wat is vandaag je belangrijkste doel? +5 munten.</p><div class="mood">${moods.map((x,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?'on':''}" aria-label="Stemming ${i+1} van 5">${i+1}</button>`).join('')}</div><label for="focus">Mijn doel vandaag</label><input id="focus" maxlength="120" value="${esc(d.focus||'')}" placeholder="Bijv. hoofdstuk 3 af en 15 min Duits"><div class="row" style="margin-top:10px"><button class="btn" id="ciSave">${d.mood?'Bijwerken':'Check in'}</button><button class="btn alt" id="ciPaste">Plak uit wekker</button></div>`}
-  else{c=`<h2>Avondreflectie</h2>${d.focus?`<p class="sub">Je doel vanochtend: <b>${esc(d.focus)}</b></p>`:''}<label for="refl">Wat ging goed, wat kan beter?</label><input id="refl" maxlength="200" value="${esc(d.refl||'')}"><div class="row" style="margin-top:4px"><div><label for="rH">Schermtijd vandaag (uren)</label><input id="rH" type="number" min="0" max="24" inputmode="numeric" value="${d.screen!=null?Math.floor(d.screen/60):''}"></div><div><label for="rM">Minuten</label><input id="rM" type="number" min="0" max="59" inputmode="numeric" value="${d.screen!=null?d.screen%60:''}"></div></div><button class="btn" id="rfSave" style="width:100%;margin-top:10px">${d.refl?'Bijwerken':'Dag afsluiten'} · +5</button>`}
+  else{c=`<h2>Avondreflectie · ${esc(S.reflTime)}</h2>${d.focus?`<p class="sub">Je doel vanochtend: <b>${esc(d.focus)}</b></p>`:''}<label for="refl">Wat ging goed, wat kan beter?</label><input id="refl" maxlength="200" value="${esc(d.refl||'')}"><div class="row" style="margin-top:4px"><div><label for="rH">Schermtijd vandaag (uren)</label><input id="rH" type="number" min="0" max="24" inputmode="numeric" value="${d.screen!=null?Math.floor(d.screen/60):''}"></div><div><label for="rM">Minuten</label><input id="rM" type="number" min="0" max="59" inputmode="numeric" value="${d.screen!=null?d.screen%60:''}"></div></div><button class="btn" id="rfSave" style="width:100%;margin-top:10px">${d.refl?'Bijwerken':'Dag afsluiten'} · +5</button>`}
   if(document.activeElement===null||!document.activeElement.closest('#checkin'))$('checkin').innerHTML=c;
   // vriend: reeks in gevaar
   const risk=h>=20&&!d.full&&streak()>0&&S.friend.tel;
@@ -597,6 +598,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.en){const h=S.habits.find(x=>x.id===t.dataset.en);if(h&&t.value.trim()&&t.value.trim()!==h.name){if(!h.oldName)h.oldName=h.name;h.name=t.value.trim().slice(0,60);markDirty(h)}save();render()}
   if(t.dataset.et){const h=S.habits.find(x=>x.id===t.dataset.et);if(h&&t.value&&t.value!==h.time){h.time=t.value;markDirty(h)}save();render()}
+  if(t.id==='reflT'&&t.value&&t.value!==S.reflTime){S.reflTime=t.value;markDirty({id:'refl'});save();render();toast('Reflectietijd opgeslagen')}
   if(t.id==='gcid'){S.gcal.cid=t.value.trim().slice(0,200);save();toast('Client ID opgeslagen')}
   if(t.id==='fN'||t.id==='fT'){S.friend={name:$('fN').value.trim().slice(0,40),tel:$('fT').value.trim().slice(0,20)};save();toast('Opgeslagen')}
   if(t.id==='goal'){const v=parseInt(t.value,10);if(v>=15&&v<=1440){S.goal=v;for(const k in S.days)if(S.days[k].screen!=null)S.awards['s:'+k]=screenAward(S.days[k].screen);save();render();toast('Doel opgeslagen')}}
@@ -672,13 +674,13 @@ async function syncHabits(interactive){
     for(const x of del){const ev=findEv(x.ev,[x.name+' (Pim)']);if(ev)await gapi('/calendars/primary/events/'+ev.id,{method:'DELETE'})}
     S.gcal.del=[];
     let n=0;
-    for(const id of dirty){const h=S.habits.find(x=>x.id===id);if(!h||h.noCal){delete S.gcal.dirty[id];continue}
+    for(const id of dirty){const h=id==='refl'?{id:'refl',name:'Avondreflectie',time:S.reflTime,ev:S.reflEv||'',alt:'Schermtijd invullen bij Pim'}:S.habits.find(x=>x.id===id);if(!h||h.noCal){delete S.gcal.dirty[id];continue}
       const [hh,mm]=h.time.split(':').map(Number),e=new Date(2000,0,1,hh,mm+15);
       const body={summary:h.name+' (Pim)',start:{dateTime:k+'T'+h.time+':00',timeZone:tz},end:{dateTime:k+'T'+pad(e.getHours())+':'+pad(e.getMinutes())+':00',timeZone:tz}};
-      const ev=findEv(h.ev,[h.name+' (Pim)',(h.oldName||'')+' (Pim)']);
+      const ev=findEv(h.ev,[h.name+' (Pim)',(h.oldName||'')+' (Pim)',h.alt||'-']);
       const res=ev?await gapi('/calendars/primary/events/'+ev.id,{method:'PATCH',body:JSON.stringify(body)})
         :await gapi('/calendars/primary/events',{method:'POST',body:JSON.stringify(Object.assign(body,{recurrence:['RRULE:FREQ=DAILY'],reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]},colorId:'5',transparency:'transparent',description:'Dagelijkse gewoonte uit Pim: '+location.href.split('#')[0]}))});
-      h.ev=res.id||h.ev;delete h.oldName;delete S.gcal.dirty[id];n++}
+      h.ev=res.id||h.ev;if(id==='refl')S.reflEv=h.ev;delete h.oldName;delete S.gcal.dirty[id];n++}
     save();render();toast(n||del.length?'Agenda bijgewerkt':'Agenda klopt al')
   }catch(e){toast(String(e.message)==='403'?'Geef Pim schrijfrechten: tik op Koppel Google Agenda':'Agenda bijwerken mislukt, probeer later opnieuw');if(String(e.message)==='403'){gTok=null}}
   syncing=false}
@@ -715,6 +717,8 @@ function tick(){
       const body='Pim wacht op je: '+h.name;
       try{if('Notification' in window&&Notification.permission==='granted'){reg?reg.showNotification('Tijd voor je gewoonte',{body,icon:'icon-192.png',tag:key}):new Notification('Tijd voor je gewoonte',{body})}}catch(e){}
       toast(body)}}
+  {const [rh,rm]=S.reflTime.split(':').map(Number),key=k+':refl';if(!d.refl&&nm>=rh*60+rm&&nm<rh*60+rm+90&&!S.notified[key]){S.notified[key]=1;save();const body='Tijd voor je avondreflectie met Pim';
+    try{if('Notification' in window&&Notification.permission==='granted'){reg?reg.showNotification('Pim',{body,icon:'icon-192.png',tag:key}):new Notification('Pim',{body})}}catch(e){}toast(body)}}
   for(const x of S.gcal.events||[]){if(x.ad)continue;const st=new Date(x.s).getTime(),dm=(st-Date.now())/60000,key=k+':cal:'+x.id+':'+x.s;
     if(dm<=10&&dm>-1&&!S.notified[key]){S.notified[key]=1;save();const body=`Over ${Math.max(0,Math.round(dm))} min: ${x.t}`;
       try{if('Notification' in window&&Notification.permission==='granted'){reg?reg.showNotification('Agenda',{body,icon:'icon-192.png',tag:key}):new Notification('Agenda',{body})}}catch(e){}
